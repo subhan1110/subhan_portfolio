@@ -1,0 +1,79 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'smmansuri232@gmail.com'
+          || request.auth.token.email == 'subhanmansuri1110@gmail.com'
+        );
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['name', 'contact', 'projectType', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['name', 'contact', 'projectType', 'message', 'status', 'createdAt'])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 100
+        && data.contact is string
+        && data.contact.size() >= 5
+        && data.contact.size() <= 120
+        && data.projectType is string
+        && data.projectType in ['Business website', 'Clean, modern UI', 'Web app', 'Other']
+        && data.message is string
+        && data.message.size() >= 5
+        && data.message.size() <= 1000
+        && data.status is string
+        && data.status in ['new', 'contacted', 'archived']
+        && data.createdAt is timestamp;
+    }
+
+    match /inquiries/{inquiryId} {
+      // Only verified portfolio admin may view, list, update status, or delete customer inquiries
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin() && existing().createdAt >= timestamp.date(1970, 1, 1);
+
+      // Public visitors can submit a new inquiry with strict schema, size, and server-timestamp enforcement
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+
+      // Admin can only update inquiry status; customer details and createdAt remain immutable
+      allow update: if isAdmin()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().name == existing().name
+        && incoming().contact == existing().contact
+        && incoming().projectType == existing().projectType
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt;
+
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+  }
+}

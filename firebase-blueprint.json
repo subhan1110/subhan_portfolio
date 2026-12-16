@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "A customer project inquiry submitted through the portfolio contact form.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the interested customer.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "contact": {
+          "type": "string",
+          "description": "Customer phone number or email address.",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "projectType": {
+          "type": "string",
+          "description": "Type of website or service requested.",
+          "enum": [
+            "Business website",
+            "Clean, modern UI",
+            "Web app",
+            "Other"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "description": "Details about the customer's business and website goals.",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "description": "Review status of the customer inquiry.",
+          "enum": [
+            "new",
+            "contacted",
+            "archived"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the inquiry was submitted."
+        }
+      },
+      "required": [
+        "name",
+        "contact",
+        "projectType",
+        "message",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/inquiries/{inquiryId}": {
+      "schema": {
+        "$ref": "#/entities/Inquiry"
+      },
+      "description": "Collection of prospective customer inquiries submitted from the portfolio form."
+    }
+  }
+}
