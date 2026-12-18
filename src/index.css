@@ -117,25 +117,47 @@ textarea:focus-visible {
   }
 }
 
-@keyframes introArch {
+@keyframes introArch3D {
   from {
     opacity: 0;
-    transform: translateY(22px) scale(0.96);
+    transform: perspective(1100px) rotateY(-22deg) rotateX(11deg) translateY(28px) translateZ(-60px)
+      scale(0.92);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: perspective(1100px) rotateY(0deg) rotateX(0deg) translateY(0) translateZ(0) scale(1);
+  }
+}
+
+@keyframes archFloat3D {
+  0%,
+  100% {
+    transform: perspective(1100px) rotateY(0deg) rotateX(0deg) translateY(0);
+  }
+  50% {
+    transform: perspective(1100px) rotateY(-4.5deg) rotateX(3deg) translateY(-6px);
+  }
+}
+
+@keyframes introTitle3D {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(20deg) translateY(22px) translateZ(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0) translateZ(0);
   }
 }
 
 @keyframes introChip {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.92);
+    transform: translate3d(0, 12px, 0) scale(0.9);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 32px) scale(1);
   }
 }
 
@@ -362,6 +384,7 @@ textarea:focus-visible {
 
 .section-hero {
   padding-top: 96px;
+  perspective: 1200px;
 }
 
 .section-contact {
@@ -415,7 +438,8 @@ textarea:focus-visible {
   color: var(--ink);
   margin: 0 0 1.35rem;
   text-wrap: balance;
-  animation: introRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+  transform-origin: center bottom;
+  animation: introTitle3D 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
 }
 
 .hero-title em {
@@ -511,13 +535,23 @@ textarea:focus-visible {
   display: flex;
   justify-content: flex-end;
   padding: 0.5rem 1.1rem 1rem;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+  animation:
+    introArch3D 1s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both,
+    archFloat3D 7s ease-in-out 1.25s infinite;
 }
 
 .hero-photo-stage {
   position: relative;
   width: 100%;
   max-width: 21.5rem;
-  animation: introArch 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-photo-wrap:hover .hero-photo-stage {
+  transform: rotateY(-7deg) rotateX(4deg) translateZ(8px);
 }
 
 .arch-back {
@@ -525,20 +559,20 @@ textarea:focus-visible {
   inset: 0;
   border-radius: 9999px 9999px 1rem 1rem;
   pointer-events: none;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .arch-back-2 {
   background-color: var(--card);
   border: 1px solid var(--line);
-  transform: translate(12px, 16px) rotate(-2.4deg);
+  transform: translate3d(13px, 17px, -44px) rotate(-2.6deg);
   z-index: 0;
 }
 
 .arch-back-1 {
   background-color: rgba(184, 97, 63, 0.14);
   border: 1px solid rgba(184, 97, 63, 0.28);
-  transform: translate(6px, 9px) rotate(-1.2deg);
+  transform: translate3d(6px, 9px, -22px) rotate(-1.3deg);
   z-index: 1;
 }
 
@@ -556,15 +590,16 @@ textarea:focus-visible {
   overflow: hidden;
   border: 1px solid var(--line);
   background-color: var(--card);
-  box-shadow: 0 22px 42px -24px rgba(28, 27, 25, 0.35);
+  box-shadow: 0 24px 44px -22px rgba(28, 27, 25, 0.36);
+  transform: translateZ(0);
   transition:
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.35s ease,
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s ease,
     border-color 0.25s ease;
 }
 
 :root[data-theme="dark"] .arch-frame {
-  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 26px 50px -18px rgba(0, 0, 0, 0.76);
 }
 
 .arch-frame img {
@@ -573,24 +608,24 @@ textarea:focus-visible {
   object-fit: cover;
   object-position: center top;
   display: block;
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.hero-photo-stage:hover .arch-frame {
-  transform: translateY(-4px);
+.hero-photo-wrap:hover .arch-frame {
+  transform: translateZ(14px);
   border-color: var(--accent);
 }
 
-.hero-photo-stage:hover .arch-frame img {
+.hero-photo-wrap:hover .arch-frame img {
   transform: scale(1.03);
 }
 
-.hero-photo-stage:hover .arch-back-1 {
-  transform: translate(9px, 12px) rotate(-1.8deg);
+.hero-photo-wrap:hover .arch-back-1 {
+  transform: translate3d(12px, 14px, -30px) rotate(-2.2deg);
 }
 
-.hero-photo-stage:hover .arch-back-2 {
-  transform: translate(16px, 21px) rotate(-3.2deg);
+.hero-photo-wrap:hover .arch-back-2 {
+  transform: translate3d(22px, 24px, -60px) rotate(-4deg);
 }
 
 .photo-chip {
@@ -605,15 +640,16 @@ textarea:focus-visible {
   font-weight: 500;
   line-height: 1.25;
   white-space: nowrap;
-  box-shadow: 0 10px 24px -10px rgba(28, 27, 25, 0.22);
+  transform: translateZ(32px);
+  box-shadow: 0 14px 28px -10px rgba(28, 27, 25, 0.26);
   transition:
-    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.2s ease,
-    color 0.2s ease;
+    color 0.2s ease,
+    box-shadow 0.3s ease;
 }
 
 :root[data-theme="dark"] .photo-chip {
-  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.82);
 }
 
 .photo-chip-top {
@@ -640,17 +676,17 @@ textarea:focus-visible {
     chipBob 5.6s ease-in-out 1.5s infinite;
 }
 
-.hero-photo-stage:hover .photo-chip {
+.hero-photo-wrap:hover .photo-chip {
   border-color: var(--accent);
 }
 
 @keyframes chipBob {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 32px);
   }
   50% {
-    transform: translateY(-5px);
+    transform: translate3d(0, -6px, 42px);
   }
 }
 
@@ -676,7 +712,8 @@ textarea:focus-visible {
 }
 
 .pillar-item {
-  animation: introRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.44s both;
+  transform-origin: center top;
+  animation: introTitle3D 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.44s both;
 }
 
 .pillar-item:nth-child(2) {
