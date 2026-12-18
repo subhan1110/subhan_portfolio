@@ -10,7 +10,6 @@ import {
   type InquiryStatus,
   isAdminUser,
   onAuthStateChanged,
-  PROJECT_TYPES,
   type ProjectType,
   signInAdminWithGoogle,
   signOutAdmin,
@@ -21,6 +20,7 @@ import {
 
 type PageId = 'home' | 'about' | 'projects' | 'services' | 'contact';
 type Theme = 'light' | 'dark';
+type NeedOption = 'Business website' | 'UI design' | 'Animations' | 'Something else';
 
 const PAGES: { id: PageId; label: string }[] = [
   { id: 'home', label: 'Home' },
@@ -30,31 +30,60 @@ const PAGES: { id: PageId; label: string }[] = [
   { id: 'contact', label: 'Contact' },
 ];
 
-const PROJECTS = [
+const NEED_TO_PROJECT_TYPE: Record<NeedOption, { projectType: ProjectType; prefix?: string }> = {
+  'Business website': { projectType: 'Business website' },
+  'UI design': { projectType: 'Clean, modern UI' },
+  Animations: { projectType: 'Other', prefix: 'Animations — ' },
+  'Something else': { projectType: 'Other' },
+};
+
+const NEED_OPTIONS: NeedOption[] = [
+  'Business website',
+  'UI design',
+  'Animations',
+  'Something else',
+];
+
+const HERO_PILLARS = [
   {
-    code: 'GM',
-    title: 'Gadaliya Mobile',
-    description:
-      'Website for a mobile lamination, custom skins and repairing shop in Visnagar, Gujarat.',
-    tags: ['Business website', 'Visnagar'],
-    url: 'https://gadaliyamobile.vercel.app/',
+    title: 'Clean design',
+    description: 'Airy layouts with clear typography that make your business easy to trust.',
   },
   {
-    code: 'TB',
-    title: 'TechyBillBook',
-    description:
-      'Offline-first Kirana billing, Udhar Khata and analytics app with Gujarati and English support.',
-    tags: ['Web app', 'Offline-first', 'Gujarati + English'],
-    url: 'https://techy-billbook.vercel.app/',
+    title: 'Gentle motion',
+    description: 'Subtle transitions that feel calm and polished without distracting visitors.',
   },
   {
-    code: 'CL',
-    title: 'CricLive',
-    description:
-      'Real-time ball-by-ball cricket scoring app with live scorecards, match manager, spectator view, bowler management and audio commentary effects.',
-    tags: ['Web app', 'Live scoring'],
-    url: 'https://cricklive-owncricketmatches.vercel.app/',
+    title: 'Built for business',
+    description: 'Pages structured to show what you offer and help customers reach you fast.',
   },
+];
+
+const SERVICES = [
+  {
+    num: '01',
+    title: 'Business websites',
+    description: 'A website that shows who you are, what you offer and how customers can reach you.',
+  },
+  {
+    num: '02',
+    title: 'Clean, modern UI',
+    description: 'Good-looking layouts that are easy to read and use, on phones and computers.',
+  },
+  {
+    num: '03',
+    title: 'Simple animations',
+    description: 'Smooth, subtle effects that give your website a polished, lively feel.',
+  },
+];
+
+const MARQUEE_ITEMS = [
+  'Web design',
+  'Clean UI',
+  'Simple animations',
+  'Mobile-friendly',
+  'Fast sites',
+  'Local businesses',
 ];
 
 function getInitialTheme(): Theme {
@@ -65,31 +94,42 @@ function getInitialTheme(): Theme {
   }
 }
 
+function shouldShowHiddenInbox(): boolean {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('inbox') === '1' || window.location.hash === '#inbox';
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const [activeSection, setActiveSection] = useState<PageId>('home');
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Customer interest form state
+  // Customer inquiry form state
   const [customerName, setCustomerName] = useState('');
   const [customerContact, setCustomerContact] = useState('');
-  const [projectType, setProjectType] = useState<ProjectType>('Business website');
+  const [selectedNeed, setSelectedNeed] = useState<NeedOption>('Business website');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  // Owner inbox (admin-only read access to customer inquiries)
+  // Hidden owner inbox (only opened via ?inbox=1 or #inbox URL, no label on public page)
+  const [inboxVisible, setInboxVisible] = useState<boolean>(shouldShowHiddenInbox);
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [inboxOpen, setInboxOpen] = useState(false);
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
   const [inboxLoading, setInboxLoading] = useState(false);
   const [inboxError, setInboxError] = useState('');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
   useEffect(() => {
@@ -100,7 +140,16 @@ export default function App() {
     return unsubscribe;
   }, []);
 
-  // Track which sequential section is visible in the viewport
+  useEffect(() => {
+    const onHashChange = () => {
+      if (shouldShowHiddenInbox()) {
+        setInboxVisible(true);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   useEffect(() => {
     const elements = PAGES.map((p) => document.getElementById(p.id)).filter(
       (el): el is HTMLElement => el !== null,
@@ -126,7 +175,6 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
-  // Scroll to initial hash section if present
   useEffect(() => {
     const hash = window.location.hash.slice(1) as PageId;
     if (PAGES.some((p) => p.id === hash)) {
@@ -137,7 +185,13 @@ export default function App() {
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(target) &&
+        menuButtonRef.current &&
+        !menuButtonRef.current.contains(target)
+      ) {
         setMenuOpen(false);
       }
     };
@@ -168,10 +222,10 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (authReady && inboxOpen && isAdminUser(user)) {
+    if (authReady && inboxVisible && isAdminUser(user)) {
       void loadInbox();
     }
-  }, [authReady, inboxOpen, user]);
+  }, [authReady, inboxVisible, user]);
 
   const toggleTheme = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
@@ -179,7 +233,7 @@ export default function App() {
     try {
       localStorage.setItem('theme', next);
     } catch {
-      // Ignore storage failures in restricted contexts
+      // Ignore storage errors
     }
   };
 
@@ -192,6 +246,16 @@ export default function App() {
     }
     try {
       window.history.replaceState(null, '', `#${target}`);
+    } catch {
+      // Ignore history restriction
+    }
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setActiveSection('home');
+    try {
+      window.history.replaceState(null, '', '#home');
     } catch {
       // Ignore history restriction
     }
@@ -228,25 +292,30 @@ export default function App() {
       trimmedMessage.length > INQUIRY_LIMITS.message.max
     ) {
       setSubmitError(
-        `Please describe your project (${INQUIRY_LIMITS.message.min}–${INQUIRY_LIMITS.message.max} characters).`,
+        `Please tell me about your business (${INQUIRY_LIMITS.message.min}–${INQUIRY_LIMITS.message.max} characters).`,
       );
       return;
     }
+
+    const mapped = NEED_TO_PROJECT_TYPE[selectedNeed];
+    const finalMessage = mapped.prefix
+      ? `${mapped.prefix}${trimmedMessage}`.slice(0, INQUIRY_LIMITS.message.max)
+      : trimmedMessage;
 
     setSubmitting(true);
     try {
       await submitCustomerInquiry({
         name: trimmedName,
         contact: trimmedContact,
-        projectType,
-        message: trimmedMessage,
+        projectType: mapped.projectType,
+        message: finalMessage,
       });
       setCustomerName('');
       setCustomerContact('');
-      setProjectType('Business website');
+      setSelectedNeed('Business website');
       setMessage('');
       setSubmitted(true);
-      if (inboxOpen && isAdminUser(user)) {
+      if (inboxVisible && isAdminUser(user)) {
         void loadInbox();
       }
     } catch (err) {
@@ -285,13 +354,13 @@ export default function App() {
   const adminSignedIn = isAdminUser(user);
 
   return (
-    <>
-      <header className="nav-shell">
+    <div className="fade-in-page">
+      <header className="site-header">
         <div className="wrap">
-          <nav className="portfolio-nav">
+          <div className="header-inner">
             <a
               href="#home"
-              className="brand"
+              className="brand-wordmark"
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo('home');
@@ -300,35 +369,41 @@ export default function App() {
               Subhan Mansuri
             </a>
 
-            <div className="ctl">
-              <button className="tg" type="button" onClick={toggleTheme}>
-                {theme === 'dark' ? 'Light' : 'Black'}
+            <div className="header-controls">
+              <span className="avail-pill">
+                <span className="avail-dot" aria-hidden="true" />
+                available for work
+              </span>
+
+              <button
+                type="button"
+                className="theme-pill"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              >
+                {theme === 'dark' ? 'Light' : 'Dark'}
               </button>
-              <div className="menu-corner">
-                <span className="avail-label">available for work</span>
-                <button
-                  className="mb"
-                  type="button"
-                  aria-label="Menu"
-                  aria-expanded={menuOpen}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setMenuOpen((prev) => !prev);
-                  }}
-                >
-                  <i />
-                  <i />
-                  <i />
-                </button>
-              </div>
+
+              <button
+                ref={menuButtonRef}
+                type="button"
+                className="menu-btn"
+                aria-label="Menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((prev) => !prev)}
+              >
+                <i />
+                <i />
+                <i />
+              </button>
             </div>
 
-            <div ref={menuRef} className={`menu${menuOpen ? ' open' : ''}`}>
+            <nav ref={menuRef} className={`nav-dropdown${menuOpen ? ' open' : ''}`} aria-label="Primary">
               {PAGES.map((item) => (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className={activeSection === item.id ? 'on' : undefined}
+                  className={activeSection === item.id ? 'active' : undefined}
                   onClick={(e) => {
                     e.preventDefault();
                     navigateTo(item.id);
@@ -337,196 +412,320 @@ export default function App() {
                   {item.label}
                 </a>
               ))}
-            </div>
-          </nav>
+            </nav>
+          </div>
         </div>
       </header>
 
       <main className="wrap portfolio-main">
-        {/* 1. Home */}
-        <section id="home" className="page page-first">
-          <div className="hero">
+        {/* 1. Hero */}
+        <section id="home" className="section-block section-hero">
+          <div className="hero-grid">
             <div>
-              <span className="eyebrow">WEB DESIGNER</span>
-              <h1 className="portfolio-h1">I build websites for your business.</h1>
-              <p className="lead">
-                Clean, modern design with smooth, simple animations that work well on every screen.
+              <span className="section-label">Web designer &amp; developer</span>
+              <h1 className="hero-title">
+                Timeless, tailored websites for <em>local businesses.</em>
+              </h1>
+              <p className="hero-subtitle">
+                From mobile shops to kirana stores, I build fast, easy-to-use websites that look
+                great on every phone.
               </p>
-              <a
-                className="btn"
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('contact');
-                }}
-              >
-                Get in touch
-              </a>
+              <div className="hero-actions">
+                <a
+                  href="#contact"
+                  className="pill-btn"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('contact');
+                  }}
+                >
+                  Get in touch
+                </a>
+                <a
+                  href="#projects"
+                  className="text-link-underline"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('projects');
+                  }}
+                >
+                  View projects
+                </a>
+              </div>
             </div>
-            <img
-              className="portfolio-img"
-              src={profilePhoto}
-              alt="Subhan Mansuri standing with arms crossed, wearing a checked shirt and sunglasses"
-            />
+
+            <div className="hero-photo-wrap">
+              <div className="hero-photo-stage">
+                <div className="arch-back arch-back-2" aria-hidden="true" />
+                <div className="arch-back arch-back-1" aria-hidden="true" />
+                <div className="arch-frame">
+                  <img
+                    src={profilePhoto}
+                    alt="Subhan Mansuri standing with arms crossed, wearing a checked shirt and sunglasses"
+                  />
+                </div>
+                <span className="photo-chip photo-chip-top">Web design</span>
+                <span className="photo-chip photo-chip-right">Clean UI</span>
+                <span className="photo-chip photo-chip-bottom">Fast sites</span>
+              </div>
+            </div>
           </div>
-          <div className="grid-cards">
-            <div className="card">
-              <h3>Clean, modern UI</h3>
-              <p>Good-looking layouts that are easy to read and use.</p>
-            </div>
-            <div className="card">
-              <h3>Basic animations</h3>
-              <p>Smooth effects that make your website feel alive.</p>
-            </div>
-            <div className="card">
-              <h3>Made for business</h3>
-              <p>Websites that show what you offer and how to reach you.</p>
-            </div>
+
+          <div className="hero-pillars">
+            {HERO_PILLARS.map((pillar) => (
+              <div key={pillar.title} className="pillar-item">
+                <h3>{pillar.title}</h3>
+                <p>{pillar.description}</p>
+              </div>
+            ))}
           </div>
         </section>
 
         {/* 2. About */}
-        <section id="about" className="page">
-          <div className="about">
-            <img
-              className="portfolio-img"
-              src={profilePhoto}
-              alt="Subhan Mansuri standing with arms crossed, wearing a checked shirt and sunglasses"
-            />
+        <section id="about" className="section-block">
+          <div className="about-marquee" aria-hidden="true">
+            <div className="marquee-track">
+              {[0, 1].map((dup) => (
+                <div key={dup} className="marquee-group">
+                  {MARQUEE_ITEMS.map((item) => (
+                    <span key={`${dup}-${item}`} className="contents">
+                      <span className="marquee-word">{item}</span>
+                      <span className="marquee-star">✦</span>
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="about-grid">
             <div>
-              <h2 className="portfolio-h2">About Me</h2>
-              <p>
-                Hi, I&apos;m a passionate IT Diploma Student at Ganpat University, Mehsana and
-                Aspiring Web Developer.
+              <h2 className="section-heading">Hi, I&apos;m Subhan.</h2>
+            </div>
+
+            <div className="about-copy">
+              <p className="about-lead">
+                I&apos;m an IT Diploma student at Ganpat University, Mehsana, and an aspiring web
+                developer.
               </p>
               <p>
-                I enjoy creating modern, responsive, and user-friendly websites that solve
-                real-world problems. I have a strong interest in Web Development, Technology, and
-                AI-powered solutions.
+                I enjoy building modern, responsive websites that solve real problems and help
+                local businesses get online. I&apos;m also interested in web development, technology
+                and AI-powered solutions.
               </p>
               <p>
-                I love turning ideas into digital experiences and helping local businesses grow
-                online through websites and smart digital solutions.
+                I&apos;m always learning new technologies and improving my skills by working on real
+                projects.
               </p>
-              <p>
-                I&apos;m continuously learning new technologies, improving my skills, and working on
-                real-world projects to become a better developer.
-              </p>
-              <div className="about-highlights">
-                <p>
-                  <strong>My Goal:</strong> To become a skilled Full-Stack Developer and build
-                  innovative digital solutions.
-                </p>
-                <p>
-                  <strong>Currently Learning:</strong> Web Development, Programming, Database
-                  Management, and AI Tools.
-                </p>
+
+              <div className="about-columns">
+                <div className="about-col">
+                  <h3>My goal</h3>
+                  <p>To grow into a skilled full-stack developer and build useful digital products.</p>
+                </div>
+                <div className="about-col">
+                  <h3>Currently learning</h3>
+                  <p>Web development, programming, database management and AI tools.</p>
+                </div>
               </div>
-              <a
-                className="btn"
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('contact');
-                }}
-              >
-                Contact me
-              </a>
             </div>
           </div>
         </section>
 
         {/* 3. Projects */}
-        <section id="projects" className="page">
-          <h2 className="portfolio-h2">Projects</h2>
-          <p className="lead lead-projects">
-            Websites and apps I have built. Tap a project to open it.
-          </p>
-          <div className="pgrid">
-            {PROJECTS.map((project, idx) => (
-              <a
-                key={project.title}
-                className={`proj proj-${idx}`}
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <div className="thumb">
-                  <span>{project.code}</span>
-                </div>
-                <div className="pbody">
-                  <h3>{project.title}</h3>
-                  <p>{project.description}</p>
-                  <div className="tags">
-                    {project.tags.map((tag) => (
-                      <em key={tag}>{tag}</em>
-                    ))}
+        <section id="projects" className="section-block">
+          <div className="projects-header">
+            <h2 className="section-heading">Projects</h2>
+            <p className="projects-sub">Websites and apps built for local businesses and teams.</p>
+          </div>
+
+          <div className="projects-grid">
+            {/* Project 1: Gadaliya Mobile */}
+            <a
+              className="project-card"
+              href="https://gadaliyamobile.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div className="project-cover cover-gadaliya" aria-hidden="true">
+                <div className="gm-stage">
+                  <div className="gm-skin gm-skin-left" />
+                  <div className="gm-skin gm-skin-right" />
+                  <div className="gm-phone">
+                    <div className="gm-phone-screen">
+                      <div className="gm-phone-notch" />
+                      <span className="gm-phone-badge">GM</span>
+                      <div className="gm-phone-line" />
+                      <div className="gm-phone-line gm-phone-line-short" />
+                    </div>
                   </div>
-                  <span className="go">
-                    Visit website <b>→</b>
-                  </span>
                 </div>
-              </a>
-            ))}
+                <span className="cover-pill">Skins · Lamination · Repair</span>
+              </div>
+
+              <div className="project-body">
+                <h3>Gadaliya Mobile</h3>
+                <p>
+                  A website for a mobile lamination, custom skin and repair shop in Visnagar,
+                  Gujarat.
+                </p>
+                <div className="project-tags">
+                  <span>Business website</span>
+                  <span>Visnagar</span>
+                </div>
+                <span className="project-visit">Visit website →</span>
+              </div>
+            </a>
+
+            {/* Project 2: TechyBillBook */}
+            <a
+              className="project-card"
+              href="https://techy-billbook.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div className="project-cover cover-techy" aria-hidden="true">
+                <div className="tb-stage">
+                  <div className="tb-receipt">
+                    <div className="tb-row">
+                      <span>Atta 5 kg</span>
+                      <span>₹240</span>
+                    </div>
+                    <div className="tb-row">
+                      <span>Dal 1 kg</span>
+                      <span>₹130</span>
+                    </div>
+                    <div className="tb-row">
+                      <span>Oil 1 L</span>
+                      <span>₹145</span>
+                    </div>
+                    <div className="tb-total">
+                      <span>Total</span>
+                      <span>₹515</span>
+                    </div>
+                  </div>
+                  <div className="tb-chart">
+                    <span className="tb-bar tb-bar-1" />
+                    <span className="tb-bar tb-bar-2" />
+                    <span className="tb-bar tb-bar-3" />
+                    <span className="tb-bar tb-bar-4" />
+                    <span className="tb-bar tb-bar-5" />
+                  </div>
+                </div>
+                <span className="cover-pill">Udhar Khata</span>
+              </div>
+
+              <div className="project-body">
+                <h3>TechyBillBook</h3>
+                <p>
+                  Offline-first billing for kirana stores, with Udhar Khata, sales analytics and
+                  Gujarati + English support.
+                </p>
+                <div className="project-tags">
+                  <span>Web app</span>
+                  <span>Offline-first</span>
+                  <span>Gujarati + English</span>
+                </div>
+                <span className="project-visit">Visit website →</span>
+              </div>
+            </a>
+
+            {/* Project 3: CricLive */}
+            <a
+              className="project-card"
+              href="https://cricklive-owncricketmatches.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div className="project-cover cover-cric" aria-hidden="true">
+                <div className="cl-scoreboard">
+                  <div className="cl-top">
+                    <span className="cl-live">
+                      <span className="cl-live-dot" />
+                      LIVE
+                    </span>
+                    <span className="cl-overs">17.2 ov</span>
+                  </div>
+                  <div className="cl-score">IND 156/4</div>
+                  <div className="cl-balls">
+                    <span className="cl-ball">1</span>
+                    <span className="cl-ball">0</span>
+                    <span className="cl-ball cl-ball-four">4</span>
+                    <span className="cl-ball cl-ball-wicket">W</span>
+                    <span className="cl-ball cl-ball-six">6</span>
+                    <span className="cl-ball">2</span>
+                  </div>
+                </div>
+                <span className="cover-pill">Audio commentary</span>
+              </div>
+
+              <div className="project-body">
+                <h3>CricLive</h3>
+                <p>
+                  Score cricket matches ball by ball, with live scorecards, a match manager,
+                  spectator view and audio commentary.
+                </p>
+                <div className="project-tags">
+                  <span>Web app</span>
+                  <span>Live scoring</span>
+                </div>
+                <span className="project-visit">Visit website →</span>
+              </div>
+            </a>
           </div>
         </section>
 
         {/* 4. Services */}
-        <section id="services" className="page">
-          <h2 className="portfolio-h2">Services</h2>
-          <div className="grid-cards">
-            <div className="card">
-              <h3>Business websites</h3>
-              <p>A website that shows who you are, what you offer and how to reach you.</p>
-            </div>
-            <div className="card">
-              <h3>Clean, modern UI</h3>
-              <p>Good-looking layouts that are easy to read and use on phones and computers.</p>
-            </div>
-            <div className="card">
-              <h3>Basic animations</h3>
-              <p>Smooth hover effects and entrance animations that make your website feel alive.</p>
-            </div>
+        <section id="services" className="section-block">
+          <h2 className="section-heading">Services</h2>
+
+          <div className="services-list">
+            {SERVICES.map((service) => (
+              <div key={service.num} className="service-row">
+                <span className="service-num">{service.num}</span>
+                <h3 className="service-title">{service.title}</h3>
+                <p className="service-desc">{service.description}</p>
+              </div>
+            ))}
           </div>
-          <a
-            className="btn"
-            href="#contact"
-            onClick={(e) => {
-              e.preventDefault();
-              navigateTo('contact');
-            }}
-          >
-            Start your website
-          </a>
+
+          <div className="services-cta">
+            <a
+              href="#contact"
+              className="pill-btn"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('contact');
+              }}
+            >
+              Start your website
+            </a>
+          </div>
         </section>
 
-        {/* 5. Contact & Customer Interest Form */}
-        <section id="contact" className="page">
+        {/* 5. Contact */}
+        <section id="contact" className="section-block section-contact">
           <div className="contact-grid">
             <div>
-              <h2 className="portfolio-h2">Contact</h2>
-              <p className="lead lead-contact">
-                Tell me about your business and what you want your website to do.
+              <h2 className="section-heading">Let&apos;s talk about your website.</h2>
+              <p className="contact-sub">
+                Tell me about your business and what you&apos;d like your website to do.
               </p>
-              <div className="row">
-                <span>Phone</span>
-                <a href="tel:+919023281525">9023281525</a>
-              </div>
-              <div className="row">
-                <span>Email</span>
-                <a href="mailto:subhanmansuri1110@gmail.com">subhanmansuri1110@gmail.com</a>
-              </div>
-              <div className="row row-last">
-                <span>Name</span>
-                <b className="row-name">Subhan Mansuri</b>
+
+              <div className="contact-rows">
+                <div className="contact-row">
+                  <span>Phone</span>
+                  <a href="tel:+919023281525">9023281525</a>
+                </div>
+                <div className="contact-row">
+                  <span>Email</span>
+                  <a href="mailto:subhanmansuri1110@gmail.com">subhanmansuri1110@gmail.com</a>
+                </div>
               </div>
             </div>
 
             <div className="inquiry-card">
               <h3>Interested in working together?</h3>
-              <p className="inquiry-sub">
-                Leave your details below and I will get back to you soon.
-              </p>
 
               {submitted ? (
                 <div className="inquiry-success">
@@ -575,12 +774,12 @@ export default function App() {
                     <label htmlFor="inquiry-type">What do you need?</label>
                     <select
                       id="inquiry-type"
-                      value={projectType}
-                      onChange={(e) => setProjectType(e.target.value as ProjectType)}
+                      value={selectedNeed}
+                      onChange={(e) => setSelectedNeed(e.target.value as NeedOption)}
                     >
-                      {PROJECT_TYPES.map((typeOption) => (
-                        <option key={typeOption} value={typeOption}>
-                          {typeOption}
+                      {NEED_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
                         </option>
                       ))}
                     </select>
@@ -605,7 +804,7 @@ export default function App() {
                     </p>
                   )}
 
-                  <button type="submit" className="btn btn-compact" disabled={submitting}>
+                  <button type="submit" className="pill-btn pill-btn-full" disabled={submitting}>
                     {submitting ? 'Sending...' : 'Send inquiry'}
                   </button>
                 </form>
@@ -613,132 +812,127 @@ export default function App() {
             </div>
           </div>
 
-          <div className="inbox-bar">
-            <button
-              type="button"
-              className="inbox-trigger"
-              onClick={() => setInboxOpen((prev) => !prev)}
-            >
-              {inboxOpen ? 'Hide owner inbox' : 'Owner inbox'}
-            </button>
-
-            {inboxOpen && (
-              <div className="inbox-panel">
-                {!authReady ? (
-                  <p className="inbox-meta">Checking account...</p>
-                ) : !user ? (
+          {inboxVisible && (
+            <div className="inbox-panel">
+              {!authReady ? (
+                <p className="inbox-meta">Checking account...</p>
+              ) : !user ? (
+                <div className="inbox-head">
+                  <span className="inbox-meta">
+                    Sign in with your portfolio Google account to view customer inquiries.
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={() => void signInAdminWithGoogle()}
+                  >
+                    Sign in with Google
+                  </button>
+                </div>
+              ) : !adminSignedIn ? (
+                <div className="inbox-head">
+                  <span className="inbox-meta">
+                    Signed in as {user.email}. Only the portfolio owner can view inquiries.
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={() => void signOutAdmin()}
+                  >
+                    Sign out
+                  </button>
+                </div>
+              ) : (
+                <>
                   <div className="inbox-head">
-                    <span className="inbox-meta">
-                      Sign in with your portfolio Google account to view customer inquiries.
-                    </span>
-                    <button
-                      type="button"
-                      className="btn-outline"
-                      onClick={() => void signInAdminWithGoogle()}
-                    >
-                      Sign in with Google
-                    </button>
-                  </div>
-                ) : !adminSignedIn ? (
-                  <div className="inbox-head">
-                    <span className="inbox-meta">
-                      Signed in as {user.email}. Only the portfolio owner can view inquiries.
-                    </span>
-                    <button
-                      type="button"
-                      className="btn-outline"
-                      onClick={() => void signOutAdmin()}
-                    >
-                      Sign out
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <div className="inbox-head">
-                      <strong>Saved Inquiries ({inquiries.length})</strong>
-                      <div className="inbox-head-actions">
-                        <button
-                          type="button"
-                          className="btn-outline"
-                          onClick={() => void loadInbox()}
-                          disabled={inboxLoading}
-                        >
-                          {inboxLoading ? 'Refreshing...' : 'Refresh'}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-outline"
-                          onClick={() => void signOutAdmin()}
-                        >
-                          Sign out
-                        </button>
-                      </div>
+                    <strong>Saved Inquiries ({inquiries.length})</strong>
+                    <div className="inbox-head-actions">
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        onClick={() => void loadInbox()}
+                        disabled={inboxLoading}
+                      >
+                        {inboxLoading ? 'Refreshing...' : 'Refresh'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        onClick={() => void signOutAdmin()}
+                      >
+                        Sign out
+                      </button>
                     </div>
+                  </div>
 
-                    {inboxError && (
-                      <p className="form-feedback form-feedback-err" role="alert">
-                        {inboxError}
-                      </p>
-                    )}
+                  {inboxError && (
+                    <p className="form-feedback form-feedback-err" role="alert">
+                      {inboxError}
+                    </p>
+                  )}
 
-                    {inboxLoading && inquiries.length === 0 ? (
-                      <p className="inbox-meta">Loading inquiries...</p>
-                    ) : inquiries.length === 0 ? (
-                      <p className="inbox-meta">No customer inquiries submitted yet.</p>
-                    ) : (
-                      <div className="inbox-list">
-                        {inquiries.map((item) => (
-                          <div key={item.id} className="inbox-item">
-                            <div className="inbox-item-top">
-                              <div>
-                                <strong>{item.name}</strong>{' '}
-                                <span className="inbox-meta">· {item.contact}</span>
-                              </div>
-                              <span className="inbox-meta">
-                                {item.projectType}
-                                {item.createdAt
-                                  ? ` · ${item.createdAt.toLocaleDateString()}`
-                                  : ''}
-                              </span>
+                  {inboxLoading && inquiries.length === 0 ? (
+                    <p className="inbox-meta">Loading inquiries...</p>
+                  ) : inquiries.length === 0 ? (
+                    <p className="inbox-meta">No customer inquiries submitted yet.</p>
+                  ) : (
+                    <div className="inbox-list">
+                      {inquiries.map((item) => (
+                        <div key={item.id} className="inbox-item">
+                          <div className="inbox-item-top">
+                            <div>
+                              <strong>{item.name}</strong>{' '}
+                              <span className="inbox-meta">· {item.contact}</span>
                             </div>
-                            <p className="inbox-msg">{item.message}</p>
-                            <div className="inbox-controls">
-                              <select
-                                aria-label={`Status for ${item.name}`}
-                                value={item.status}
-                                onChange={(e) =>
-                                  void handleStatusChange(item.id, e.target.value as InquiryStatus)
-                                }
-                              >
-                                {INQUIRY_STATUSES.map((statusOption) => (
-                                  <option key={statusOption} value={statusOption}>
-                                    {statusOption}
-                                  </option>
-                                ))}
-                              </select>
-                              <button
-                                type="button"
-                                className="btn-outline"
-                                onClick={() => void handleDeleteInquiry(item.id)}
-                              >
-                                Delete
-                              </button>
-                            </div>
+                            <span className="inbox-meta">
+                              {item.projectType}
+                              {item.createdAt ? ` · ${item.createdAt.toLocaleDateString()}` : ''}
+                            </span>
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+                          <p className="inbox-msg">{item.message}</p>
+                          <div className="inbox-controls">
+                            <select
+                              aria-label={`Status for ${item.name}`}
+                              value={item.status}
+                              onChange={(e) =>
+                                void handleStatusChange(item.id, e.target.value as InquiryStatus)
+                              }
+                            >
+                              {INQUIRY_STATUSES.map((statusOption) => (
+                                <option key={statusOption} value={statusOption}>
+                                  {statusOption}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              className="btn-outline"
+                              onClick={() => void handleDeleteInquiry(item.id)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </section>
       </main>
 
-      <div className="wrap">
-        <footer className="portfolio-footer">© 2026 Subhan Mansuri</footer>
-      </div>
-    </>
+      <footer className="site-footer">
+        <div className="wrap">
+          <div className="footer-inner">
+            <span>© 2026 Subhan Mansuri</span>
+            <button type="button" className="back-to-top" onClick={scrollToTop}>
+              Back to top ↑
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }
