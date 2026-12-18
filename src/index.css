@@ -94,18 +94,60 @@ textarea:focus-visible {
   padding: 0 1.5rem;
 }
 
-/* Gentle page-load fade-in */
-@keyframes fadeIn {
+/* Opening entrance choreography */
+@keyframes introRise {
   from {
     opacity: 0;
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.fade-in-page {
-  animation: fadeIn 0.55s ease-out both;
+@keyframes introHeader {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes introArch {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes introChip {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes introLine {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
 }
 
 /* Header */
@@ -115,6 +157,7 @@ textarea:focus-visible {
   z-index: 40;
   background-color: var(--bg);
   border-bottom: 1px solid var(--line);
+  animation: introHeader 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -351,6 +394,10 @@ textarea:focus-visible {
   margin-bottom: 1rem;
 }
 
+.section-hero .section-label {
+  animation: introRise 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
 /* Hero Section */
 .hero-grid {
   display: grid;
@@ -368,6 +415,7 @@ textarea:focus-visible {
   color: var(--ink);
   margin: 0 0 1.35rem;
   text-wrap: balance;
+  animation: introRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
 }
 
 .hero-title em {
@@ -381,6 +429,7 @@ textarea:focus-visible {
   color: var(--muted);
   max-width: 34rem;
   margin: 0 0 2rem;
+  animation: introRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both;
 }
 
 .hero-actions {
@@ -388,6 +437,7 @@ textarea:focus-visible {
   align-items: center;
   flex-wrap: wrap;
   gap: 1.5rem;
+  animation: introRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
 }
 
 .pill-btn {
@@ -467,6 +517,7 @@ textarea:focus-visible {
   position: relative;
   width: 100%;
   max-width: 21.5rem;
+  animation: introArch 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
 }
 
 .arch-back {
@@ -568,19 +619,25 @@ textarea:focus-visible {
 .photo-chip-top {
   top: 14%;
   left: -1.35rem;
-  animation: chipBob 5.2s ease-in-out infinite;
+  animation:
+    introChip 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.44s both,
+    chipBob 5.2s ease-in-out 1.1s infinite;
 }
 
 .photo-chip-right {
   top: 47%;
   right: -1.45rem;
-  animation: chipBob 6s ease-in-out 0.8s infinite;
+  animation:
+    introChip 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.54s both,
+    chipBob 6s ease-in-out 1.3s infinite;
 }
 
 .photo-chip-bottom {
   bottom: 1.35rem;
   left: 1rem;
-  animation: chipBob 5.6s ease-in-out 1.4s infinite;
+  animation:
+    introChip 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.64s both,
+    chipBob 5.6s ease-in-out 1.5s infinite;
 }
 
 .hero-photo-stage:hover .photo-chip {
@@ -598,12 +655,36 @@ textarea:focus-visible {
 }
 
 .hero-pillars {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2.25rem;
   margin-top: 5rem;
   padding-top: 2.25rem;
-  border-top: 1px solid var(--line);
+}
+
+.hero-pillars::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--line);
+  transform-origin: left center;
+  animation: introLine 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+}
+
+.pillar-item {
+  animation: introRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.44s both;
+}
+
+.pillar-item:nth-child(2) {
+  animation-delay: 0.52s;
+}
+
+.pillar-item:nth-child(3) {
+  animation-delay: 0.6s;
 }
 
 .pillar-item h3 {
