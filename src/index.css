@@ -1804,4 +1804,371 @@ textarea:focus-visible {
     animation: none !important;
     transform: none !important;
   }
+
+  .rig {
+    animation: none !important;
+    transform: rotateX(-14deg) rotateY(-18deg) !important;
+  }
+}
+
+/* Pure CSS 3D Laptop + Phone Showcase */
+.section-devices {
+  overflow-x: clip;
+}
+
+.devices-heading em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.dev {
+  height: 520px;
+  display: grid;
+  place-items: center;
+  margin-top: 1.5rem;
+}
+
+.rigw {
+  width: 480px;
+  height: 300px;
+  perspective: 1800px;
+  transform: scale(var(--k, 1)) translateX(-85px);
+}
+
+.rig {
+  width: 480px;
+  height: 300px;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: rigSwing 14s ease-in-out infinite;
+}
+
+@keyframes rigSwing {
+  0%,
+  100% {
+    transform: rotateX(-14deg) rotateY(-34deg);
+  }
+  50% {
+    transform: rotateX(-14deg) rotateY(26deg);
+  }
+}
+
+.rig-shadow {
+  position: absolute;
+  top: 300px;
+  left: -80px;
+  width: 640px;
+  height: 380px;
+  transform-origin: 50% 0;
+  transform: rotateX(90deg) translateZ(-12px);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.28) 0%, transparent 68%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.lap-base {
+  position: absolute;
+  top: 300px;
+  left: -20px;
+  width: 520px;
+  height: 300px;
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+  background: linear-gradient(180deg, #dcd7ce 0%, #cdc7bb 100%);
+  border-radius: 4px 4px 14px 14px;
+  padding: 28px 34px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.lap-keys {
+  width: 100%;
+  height: 138px;
+  border-radius: 6px;
+  background-color: #b7b0a3;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(28, 27, 25, 0.14) 0 26px,
+      transparent 26px 32px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(28, 27, 25, 0.16) 0 20px,
+      transparent 20px 26px
+    );
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+  padding: 6px;
+  background-origin: content-box;
+  background-clip: content-box;
+}
+
+.lap-pad {
+  width: 140px;
+  height: 84px;
+  border: 1px solid rgba(28, 27, 25, 0.22);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(0, 0, 0, 0.04));
+}
+
+.lap-edge {
+  position: absolute;
+  top: 300px;
+  left: -20px;
+  width: 520px;
+  height: 10px;
+  transform: translateZ(300px);
+  background: #b9b3a6;
+  border-radius: 0 0 8px 8px;
+}
+
+.lap-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 480px;
+  height: 300px;
+  background: #1c1b19;
+  padding: 12px 12px 16px;
+  border-radius: 14px 14px 4px 4px;
+  transform-origin: 50% 100%;
+  transform: rotateX(8deg);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+}
+
+.phone-body {
+  position: absolute;
+  left: 545px;
+  top: 62px;
+  width: 118px;
+  height: 238px;
+  border-radius: 22px;
+  background: #1c1b19;
+  padding: 6px;
+  transform: translateZ(140px) rotateY(-8deg);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+    6px 14px 24px rgba(0, 0, 0, 0.22);
+}
+
+/* Mini screens (forced light palette on both devices) */
+.mini-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #faf8f5;
+  color: #1c1b19;
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+.mini-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.2), transparent 42%);
+  pointer-events: none;
+}
+
+.mini-lap {
+  border-radius: 6px;
+  padding: 14px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mini-lap-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e7e2d9;
+  padding-bottom: 7px;
+}
+
+.mini-lap-brand {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1;
+  color: #1c1b19;
+}
+
+.mini-lap-pill {
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #625e57;
+  background: #ebe6de;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.mini-lap-hero {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  gap: 16px;
+  align-items: center;
+  margin: 10px 0 8px;
+}
+
+.mini-lap-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.mini-lap-title {
+  font-family: var(--font-serif);
+  font-size: 25px;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: #1c1b19;
+}
+
+.mini-lap-title em,
+.mini-phone-title em {
+  font-style: italic;
+  color: #b8613f;
+}
+
+.mini-lap-sub {
+  margin: 0;
+  font-size: 8.5px;
+  line-height: 1.4;
+  color: #625e57;
+  max-width: 220px;
+}
+
+.mini-btn {
+  display: inline-block;
+  background: #1c1b19;
+  color: #faf8f5;
+  font-size: 8px;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+.mini-btn-sm {
+  font-size: 6.5px;
+  padding: 4px 8px;
+  margin-top: 2px;
+}
+
+.mini-lap-arch {
+  width: 90px;
+  height: 112px;
+  border-radius: 45px 45px 4px 4px;
+  overflow: hidden;
+  background: #e7e2d9;
+}
+
+.mini-lap-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
+}
+
+.mini-lap-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mini-tile {
+  display: block;
+  border-radius: 6px;
+}
+
+.mini-lap-tiles .mini-tile {
+  height: 44px;
+}
+
+.mini-tile-peach {
+  background: linear-gradient(135deg, #f9e0d2 0%, #f1c1a8 100%);
+}
+
+.mini-tile-green {
+  background: linear-gradient(135deg, #dceedf 0%, #b7d7bd 100%);
+}
+
+.mini-tile-blue {
+  background: linear-gradient(135deg, #dbe8f6 0%, #b6cfe9 100%);
+}
+
+.mini-phone {
+  border-radius: 17px;
+  padding: 11px 9px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.mini-phone-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e7e2d9;
+  padding-bottom: 5px;
+}
+
+.mini-phone-brand {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  line-height: 1;
+  color: #1c1b19;
+}
+
+.mini-phone-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #2f9e5b;
+}
+
+.mini-phone-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: #1c1b19;
+  margin-top: 2px;
+}
+
+.mini-phone-sub {
+  margin: 0;
+  font-size: 7px;
+  line-height: 1.35;
+  color: #625e57;
+}
+
+.mini-phone-tiles {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  margin-top: auto;
+}
+
+.mini-phone-tiles .mini-tile {
+  height: 31px;
+}
+
+@media (max-width: 860px) {
+  .rigw {
+    --k: 0.48;
+  }
+
+  .dev {
+    height: 360px;
+  }
 }

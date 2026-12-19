@@ -164,12 +164,12 @@ export default function App() {
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      setDrawnSections({ about: true, projects: true, services: true, contact: true });
+      setDrawnSections({ devices: true, about: true, projects: true, services: true, contact: true });
       setProjectsInView(true);
       return;
     }
 
-    const ruledIds: PageId[] = ['about', 'projects', 'services', 'contact'];
+    const ruledIds: string[] = ['devices', 'about', 'projects', 'services', 'contact'];
     const ruledEls = ruledIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -613,6 +613,82 @@ export default function App() {
                   )}
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 1.5. Built for every screen (Pure CSS 3D Laptop + Phone) */}
+        <section
+          id="devices"
+          className={`section-block section-ruled section-devices${drawnSections.devices ? ' line-drawn' : ''}`}
+        >
+          <span className="section-label">Built for every screen</span>
+          <h2 className="section-heading devices-heading">
+            Looks great on <em>every screen.</em>
+          </h2>
+
+          <div className="dev" aria-hidden="true">
+            <div className="rigw">
+              <div className="rig">
+                <div className="rig-shadow" />
+
+                <div className="lap-base">
+                  <div className="lap-keys" />
+                  <div className="lap-pad" />
+                </div>
+
+                <div className="lap-edge" />
+
+                <div className="lap-screen">
+                  <div className="mini-screen mini-lap">
+                    <div className="mini-lap-bar">
+                      <span className="mini-lap-brand">Subhan Mansuri</span>
+                      <span className="mini-lap-pill">available</span>
+                    </div>
+
+                    <div className="mini-lap-hero">
+                      <div className="mini-lap-copy">
+                        <div className="mini-lap-title">
+                          Simple, beautiful websites for <em>local businesses.</em>
+                        </div>
+                        <p className="mini-lap-sub">
+                          Fast, easy-to-use websites that look great on every phone.
+                        </p>
+                        <span className="mini-btn">Get in touch</span>
+                      </div>
+                      <div className="mini-lap-arch">
+                        <img src={profilePhoto} alt="" />
+                      </div>
+                    </div>
+
+                    <div className="mini-lap-tiles">
+                      <span className="mini-tile mini-tile-peach" />
+                      <span className="mini-tile mini-tile-green" />
+                      <span className="mini-tile mini-tile-blue" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="phone-body">
+                  <div className="mini-screen mini-phone">
+                    <div className="mini-phone-bar">
+                      <span className="mini-phone-brand">Subhan</span>
+                      <span className="mini-phone-dot" />
+                    </div>
+
+                    <div className="mini-phone-title">
+                      Websites for <em>local businesses.</em>
+                    </div>
+                    <p className="mini-phone-sub">Fast and easy to use.</p>
+                    <span className="mini-btn mini-btn-sm">Get in touch</span>
+
+                    <div className="mini-phone-tiles">
+                      <span className="mini-tile mini-tile-peach" />
+                      <span className="mini-tile mini-tile-green" />
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
