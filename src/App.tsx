@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
+import aboutPortraitCutout from './assets/about-subhan-cutout.png';
 import profilePhoto from './assets/subhan-mansuri.jpg';
 import {
   auth,
@@ -78,12 +79,19 @@ const SERVICES = [
 ];
 
 const MARQUEE_ITEMS = [
-  'Web design',
-  'Clean UI',
+  'Business websites',
+  'Clean, modern UI',
   'Simple animations',
   'Mobile-friendly',
-  'Fast sites',
-  'Local businesses',
+];
+
+const HERO_TITLE_WORDS: { text: string; accent?: boolean }[] = [
+  { text: 'Modern,' },
+  { text: 'thoughtful' },
+  { text: 'websites' },
+  { text: 'for' },
+  { text: 'local', accent: true },
+  { text: 'businesses.', accent: true },
 ];
 
 function getInitialTheme(): Theme {
@@ -146,6 +154,62 @@ export default function App() {
   const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [lastWhatsAppUrl, setLastWhatsAppUrl] = useState<string>(() => buildWhatsAppUrl({}));
+
+  // Calm reveal observers: section top divider lines + project cards tilt-up settle
+  const [drawnSections, setDrawnSections] = useState<Record<string, boolean>>({});
+  const [projectsInView, setProjectsInView] = useState(false);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setDrawnSections({ about: true, projects: true, services: true, contact: true });
+      setProjectsInView(true);
+      return;
+    }
+
+    const ruledIds: PageId[] = ['about', 'projects', 'services', 'contact'];
+    const ruledEls = ruledIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    const projectsGrid = document.querySelector('.projects-grid');
+
+    const lineObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.target.id) {
+            setDrawnSections((prev) =>
+              prev[entry.target.id] ? prev : { ...prev, [entry.target.id]: true },
+            );
+            lineObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+    );
+
+    ruledEls.forEach((el) => lineObserver.observe(el));
+
+    const cardsObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setProjectsInView(true);
+          cardsObserver.disconnect();
+        }
+      },
+      { rootMargin: '0px 0px -10% 0px', threshold: 0.12 },
+    );
+
+    if (projectsGrid) {
+      cardsObserver.observe(projectsGrid);
+    }
+
+    return () => {
+      lineObserver.disconnect();
+      cardsObserver.disconnect();
+    };
+  }, []);
 
   // Hidden owner inbox (only opened via ?inbox=1 or #inbox URL, no label on public page)
   const [inboxVisible, setInboxVisible] = useState<boolean>(shouldShowHiddenInbox);
@@ -471,7 +535,15 @@ export default function App() {
             <div>
               <span className="section-label">Web designer &amp; developer</span>
               <h1 className="hero-title">
-                Timeless, tailored websites for <em>local businesses.</em>
+                {HERO_TITLE_WORDS.map((word, idx) => (
+                  <span key={word.text} className="word-mask">
+                    <span
+                      className={`word-slide word-delay-${idx}${word.accent ? ' word-accent' : ''}`}
+                    >
+                      {word.text}
+                    </span>
+                  </span>
+                ))}
               </h1>
               <p className="hero-subtitle">
                 From mobile shops to kirana stores, I build fast, easy-to-use websites that look
@@ -526,28 +598,46 @@ export default function App() {
               </div>
             ))}
           </div>
-        </section>
 
-        {/* 2. About */}
-        <section id="about" className="section-block">
-          <div className="about-marquee" aria-hidden="true">
+          <div className="hero-marquee" aria-hidden="true">
             <div className="marquee-track">
               {[0, 1].map((dup) => (
                 <div key={dup} className="marquee-group">
-                  {MARQUEE_ITEMS.map((item) => (
-                    <span key={`${dup}-${item}`} className="contents">
-                      <span className="marquee-word">{item}</span>
-                      <span className="marquee-star">✦</span>
-                    </span>
-                  ))}
+                  {[0, 1].map((rep) =>
+                    MARQUEE_ITEMS.map((item) => (
+                      <span key={`${dup}-${rep}-${item}`} className="contents">
+                        <span className="marquee-word">{item}</span>
+                        <span className="marquee-star">✦</span>
+                      </span>
+                    )),
+                  )}
                 </div>
               ))}
             </div>
           </div>
+        </section>
 
+        {/* 2. About */}
+        <section
+          id="about"
+          className={`section-block section-ruled${drawnSections.about ? ' line-drawn' : ''}`}
+        >
           <div className="about-grid">
-            <div>
+            <div className="about-side">
               <h2 className="section-heading">Hi, I&apos;m Subhan.</h2>
+
+              <div className="about-portrait-stage">
+                <div className="about-name-back" aria-hidden="true">
+                  <span>Subhan</span>
+                  <em>Mansuri</em>
+                </div>
+                <img
+                  className="about-cutout-img"
+                  src={aboutPortraitCutout}
+                  alt="Subhan Mansuri wearing a peach striped shirt"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
             </div>
 
             <div className="about-copy">
@@ -580,7 +670,10 @@ export default function App() {
         </section>
 
         {/* 3. Projects */}
-        <section id="projects" className="section-block">
+        <section
+          id="projects"
+          className={`section-block section-ruled${drawnSections.projects ? ' line-drawn' : ''}`}
+        >
           <div className="projects-header">
             <h2 className="section-heading">Projects</h2>
             <p className="projects-sub">Websites and apps built for local businesses and teams.</p>
@@ -589,7 +682,7 @@ export default function App() {
           <div className="projects-grid">
             {/* Project 1: Gadaliya Mobile */}
             <a
-              className="project-card"
+              className={`project-card project-card-0${projectsInView ? ' card-in' : ''}`}
               href="https://gadaliyamobile.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
@@ -626,7 +719,7 @@ export default function App() {
 
             {/* Project 2: TechyBillBook */}
             <a
-              className="project-card"
+              className={`project-card project-card-1${projectsInView ? ' card-in' : ''}`}
               href="https://techy-billbook.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
@@ -679,7 +772,7 @@ export default function App() {
 
             {/* Project 3: CricLive */}
             <a
-              className="project-card"
+              className={`project-card project-card-2${projectsInView ? ' card-in' : ''}`}
               href="https://cricklive-owncricketmatches.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
@@ -723,7 +816,10 @@ export default function App() {
         </section>
 
         {/* 4. Services */}
-        <section id="services" className="section-block">
+        <section
+          id="services"
+          className={`section-block section-ruled${drawnSections.services ? ' line-drawn' : ''}`}
+        >
           <h2 className="section-heading">Services</h2>
 
           <div className="services-list">
@@ -751,7 +847,10 @@ export default function App() {
         </section>
 
         {/* 5. Contact */}
-        <section id="contact" className="section-block section-contact">
+        <section
+          id="contact"
+          className={`section-block section-contact section-ruled${drawnSections.contact ? ' line-drawn' : ''}`}
+        >
           <div className="contact-grid">
             <div>
               <h2 className="section-heading">Let&apos;s talk about your website.</h2>
