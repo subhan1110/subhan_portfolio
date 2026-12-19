@@ -1399,6 +1399,64 @@ textarea:focus-visible {
   gap: 1.25rem;
 }
 
+.inquiry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.inquiry-submit-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.whatsapp-note {
+  margin: 0.15rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.whatsapp-note-center {
+  text-align: center;
+  margin-top: 0.35rem;
+}
+
+.whatsapp-outline-full {
+  width: 100%;
+  min-height: 44px;
+  border-color: rgba(45, 138, 86, 0.45);
+  color: var(--dot-green);
+}
+
+.whatsapp-outline-full:hover {
+  border-color: var(--dot-green);
+  color: var(--dot-green);
+  background-color: rgba(45, 138, 86, 0.08);
+}
+
+.whatsapp-btn {
+  background-color: var(--dot-green);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .whatsapp-btn {
+  background-color: #25804c;
+  color: #ffffff;
+}
+
+.whatsapp-btn:hover:not(:disabled) {
+  background-color: #247146;
+  color: #ffffff;
+  box-shadow: 0 12px 24px -10px rgba(45, 138, 86, 0.45);
+}
+
+.inbox-panel {
+  scroll-margin-top: 5.5rem;
+}
+
 .btn-outline {
   display: inline-flex;
   align-items: center;

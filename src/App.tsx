@@ -103,6 +103,33 @@ function shouldShowHiddenInbox(): boolean {
   }
 }
 
+const WHATSAPP_NUMBER = '919023281525';
+
+function buildWhatsAppUrl(details: {
+  name?: string;
+  contact?: string;
+  need?: NeedOption;
+  message?: string;
+}): string {
+  const name = details.name?.trim();
+  const contact = details.contact?.trim();
+  const need = details.need;
+  const msg = details.message?.trim();
+
+  const lines: string[] = ['Hi Subhan,'];
+  if (name || contact || msg) {
+    lines.push("I'd like to discuss a website project.");
+    if (name) lines.push(`Name: ${name}`);
+    if (contact) lines.push(`Contact: ${contact}`);
+    if (need) lines.push(`Need: ${need}`);
+    if (msg) lines.push(`Details: ${msg}`);
+  } else {
+    lines.push("I'd like to talk about building a website for my business.");
+  }
+
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 export default function App() {
   const [activeSection, setActiveSection] = useState<PageId>('home');
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
@@ -118,6 +145,7 @@ export default function App() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [lastWhatsAppUrl, setLastWhatsAppUrl] = useState<string>(() => buildWhatsAppUrl({}));
 
   // Hidden owner inbox (only opened via ?inbox=1 or #inbox URL, no label on public page)
   const [inboxVisible, setInboxVisible] = useState<boolean>(shouldShowHiddenInbox);
@@ -144,6 +172,9 @@ export default function App() {
     const onHashChange = () => {
       if (shouldShowHiddenInbox()) {
         setInboxVisible(true);
+        window.setTimeout(() => {
+          document.getElementById('owner-inbox')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -176,6 +207,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (shouldShowHiddenInbox()) {
+      setActiveSection('contact');
+      window.setTimeout(() => {
+        document.getElementById('owner-inbox')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+      return;
+    }
     const hash = window.location.hash.slice(1) as PageId;
     if (PAGES.some((p) => p.id === hash)) {
       setActiveSection(hash);
@@ -302,6 +340,13 @@ export default function App() {
       ? `${mapped.prefix}${trimmedMessage}`.slice(0, INQUIRY_LIMITS.message.max)
       : trimmedMessage;
 
+    const whatsappSummaryUrl = buildWhatsAppUrl({
+      name: trimmedName,
+      contact: trimmedContact,
+      need: selectedNeed,
+      message: trimmedMessage,
+    });
+
     setSubmitting(true);
     try {
       await submitCustomerInquiry({
@@ -310,6 +355,7 @@ export default function App() {
         projectType: mapped.projectType,
         message: finalMessage,
       });
+      setLastWhatsAppUrl(whatsappSummaryUrl);
       setCustomerName('');
       setCustomerContact('');
       setSelectedNeed('Business website');
@@ -319,10 +365,11 @@ export default function App() {
         void loadInbox();
       }
     } catch (err) {
+      setLastWhatsAppUrl(whatsappSummaryUrl);
       setSubmitError(
         err instanceof Error
-          ? err.message
-          : 'Unable to save your inquiry right now. Please try again.',
+          ? `Could not save to the database right now. Please tap "Send on WhatsApp" below so your message reaches Subhan instantly.`
+          : 'Could not save to the database right now. Please tap "Send on WhatsApp" below.',
       );
     } finally {
       setSubmitting(false);
@@ -721,6 +768,16 @@ export default function App() {
                   <span>Email</span>
                   <a href="mailto:subhanmansuri1110@gmail.com">subhanmansuri1110@gmail.com</a>
                 </div>
+                <div className="contact-row">
+                  <span>WhatsApp</span>
+                  <a
+                    href={buildWhatsAppUrl({})}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Chat on WhatsApp →
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -732,13 +789,24 @@ export default function App() {
                   <p className="form-feedback form-feedback-ok">
                     Thank you! Your inquiry has been saved. Subhan will contact you shortly.
                   </p>
-                  <button
-                    type="button"
-                    className="btn-outline"
-                    onClick={() => setSubmitted(false)}
-                  >
-                    Send another inquiry
-                  </button>
+                  <p className="whatsapp-note">Want a faster reply? Send your details on WhatsApp.</p>
+                  <div className="inquiry-actions">
+                    <a
+                      href={lastWhatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pill-btn whatsapp-btn"
+                    >
+                      Send on WhatsApp →
+                    </a>
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      onClick={() => setSubmitted(false)}
+                    >
+                      Send another inquiry
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form className="inquiry-form" onSubmit={handleInquirySubmit} noValidate>
@@ -804,16 +872,32 @@ export default function App() {
                     </p>
                   )}
 
-                  <button type="submit" className="pill-btn pill-btn-full" disabled={submitting}>
-                    {submitting ? 'Sending...' : 'Send inquiry'}
-                  </button>
+                  <div className="inquiry-submit-stack">
+                    <button type="submit" className="pill-btn pill-btn-full" disabled={submitting}>
+                      {submitting ? 'Sending...' : 'Send inquiry'}
+                    </button>
+                    <p className="whatsapp-note whatsapp-note-center">Want a faster reply?</p>
+                    <a
+                      href={buildWhatsAppUrl({
+                        name: customerName,
+                        contact: customerContact,
+                        need: selectedNeed,
+                        message,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-outline whatsapp-outline-full"
+                    >
+                      Send on WhatsApp →
+                    </a>
+                  </div>
                 </form>
               )}
             </div>
           </div>
 
           {inboxVisible && (
-            <div className="inbox-panel">
+            <div id="owner-inbox" className="inbox-panel">
               {!authReady ? (
                 <p className="inbox-meta">Checking account...</p>
               ) : !user ? (
