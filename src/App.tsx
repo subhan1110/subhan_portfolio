@@ -159,6 +159,19 @@ export default function App() {
   const [drawnSections, setDrawnSections] = useState<Record<string, boolean>>({});
   const [projectsInView, setProjectsInView] = useState(false);
 
+  // Keep canonical and OpenGraph URL aligned with the current deployed origin
+  useEffect(() => {
+    const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+    const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalLink) {
+      canonicalLink.href = cleanUrl;
+    }
+    const ogUrlMeta = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (ogUrlMeta) {
+      ogUrlMeta.content = cleanUrl;
+    }
+  }, []);
+
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
