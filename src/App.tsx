@@ -1,6 +1,23 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import aboutPortraitCutout from './assets/about-subhan-cutout.png';
+import aboutPortraitCutout from './assets/about-subhan-cutout.webp';
 import profilePhoto from './assets/subhan-mansuri.jpg';
+import {
+  AboutSeoPage,
+  ContactSeoPage,
+  NotFoundPage,
+  ProjectsSeoPage,
+  ServiceDetailSeoPage,
+  ServicesSeoPage,
+} from './components/SeoPages';
+import {
+  buildJsonLdGraph,
+  type CanonicalPath,
+  getRouteMeta,
+  normalizePathname,
+  SEO_ROUTES,
+  SITE_NAME,
+  SITE_URL,
+} from './seo/siteData';
 import {
   auth,
   deleteInquiry,
@@ -60,16 +77,18 @@ const HERO_PILLARS = [
   },
 ];
 
-const SERVICES = [
+const SERVICES: { num: string; title: string; description: string; path?: CanonicalPath }[] = [
   {
     num: '01',
     title: 'Business Websites',
     description: 'Professional websites for local shops and businesses.',
+    path: '/business-website-development',
   },
   {
     num: '02',
     title: 'Portfolio Websites',
     description: 'Personal portfolio websites to showcase your work.',
+    path: '/portfolio-website-development',
   },
   {
     num: '03',
@@ -153,11 +172,17 @@ function buildWhatsAppUrl(details: {
 }
 
 export default function App() {
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? normalizePathname(window.location.pathname) : '/',
+  );
   const [activeSection, setActiveSection] = useState<PageId>('home');
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  const isHomeRoute = pathname === '/';
+  const currentRouteMeta = getRouteMeta(pathname);
 
   // Customer inquiry form state
   const [customerName, setCustomerName] = useState('');
@@ -173,20 +198,56 @@ export default function App() {
   const [drawnSections, setDrawnSections] = useState<Record<string, boolean>>({});
   const [projectsInView, setProjectsInView] = useState(false);
 
-  // Keep canonical and OpenGraph URL aligned with the current deployed origin
+  // Sync document head metadata, robots directive, canonical URL, and JSON-LD per route
   useEffect(() => {
-    const cleanUrl = `${window.location.origin}${window.location.pathname}`;
-    const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (canonicalLink) {
-      canonicalLink.href = cleanUrl;
-    }
-    const ogUrlMeta = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-    if (ogUrlMeta) {
-      ogUrlMeta.content = cleanUrl;
-    }
+    const onPopState = () => {
+      setPathname(normalizePathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   useEffect(() => {
+    const meta = getRouteMeta(pathname);
+    const setMetaTag = (selector: string, attr: 'content' | 'href', value: string) => {
+      const el = document.querySelector<HTMLElement>(selector);
+      if (el) el.setAttribute(attr, value);
+    };
+
+    if (!meta) {
+      document.title = `Page Not Found | ${SITE_NAME}`;
+      setMetaTag('meta[name="robots"]', 'content', 'noindex, follow');
+      setMetaTag(
+        'meta[name="description"]',
+        'content',
+        'The requested page could not be found on WorkWithSubhan.',
+      );
+      setMetaTag('link[rel="canonical"]', 'href', `${SITE_URL}/`);
+      const jsonLdEl = document.getElementById('seo-jsonld');
+      if (jsonLdEl) jsonLdEl.textContent = '';
+      return;
+    }
+
+    const canonicalUrl = meta.path === '/' ? `${SITE_URL}/` : `${SITE_URL}${meta.path}`;
+    document.title = meta.title;
+    setMetaTag('meta[name="robots"]', 'content', 'index, follow');
+    setMetaTag('meta[name="description"]', 'content', meta.description);
+    setMetaTag('meta[property="og:title"]', 'content', meta.title);
+    setMetaTag('meta[property="og:description"]', 'content', meta.description);
+    setMetaTag('meta[property="og:url"]', 'content', canonicalUrl);
+    setMetaTag('meta[name="twitter:title"]', 'content', meta.title);
+    setMetaTag('meta[name="twitter:description"]', 'content', meta.description);
+    setMetaTag('link[rel="canonical"]', 'href', canonicalUrl);
+
+    const jsonLdEl = document.getElementById('seo-jsonld');
+    if (jsonLdEl) {
+      jsonLdEl.textContent = JSON.stringify(buildJsonLdGraph(meta));
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isHomeRoute) return;
+
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -236,7 +297,7 @@ export default function App() {
       lineObserver.disconnect();
       cardsObserver.disconnect();
     };
-  }, []);
+  }, [isHomeRoute]);
 
   // Hidden owner inbox (only opened via ?inbox=1 or #inbox URL, no label on public page)
   const [inboxVisible, setInboxVisible] = useState<boolean>(shouldShowHiddenInbox);
@@ -273,6 +334,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!isHomeRoute) return;
     const elements = PAGES.map((p) => document.getElementById(p.id)).filter(
       (el): el is HTMLElement => el !== null,
     );
@@ -295,7 +357,7 @@ export default function App() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [isHomeRoute]);
 
   useEffect(() => {
     if (shouldShowHiddenInbox()) {
@@ -305,12 +367,13 @@ export default function App() {
       }, 120);
       return;
     }
+    if (!isHomeRoute) return;
     const hash = window.location.hash.slice(1) as PageId;
     if (PAGES.some((p) => p.id === hash)) {
       setActiveSection(hash);
       document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  }, []);
+  }, [isHomeRoute]);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -366,9 +429,37 @@ export default function App() {
     }
   };
 
+  const navigateToPath = (targetPath: CanonicalPath) => {
+    setMenuOpen(false);
+    try {
+      window.history.pushState(null, '', targetPath);
+    } catch {
+      // Ignore history restriction
+    }
+    setPathname(targetPath);
+    if (targetPath === '/') {
+      setActiveSection('home');
+    } else if (
+      targetPath === '/about' ||
+      targetPath === '/projects' ||
+      targetPath === '/services' ||
+      targetPath === '/contact'
+    ) {
+      setActiveSection(targetPath.slice(1) as PageId);
+    } else {
+      setActiveSection('services');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const navigateTo = (target: PageId) => {
     setMenuOpen(false);
     setActiveSection(target);
+    if (!isHomeRoute) {
+      const targetPath: CanonicalPath = target === 'home' ? '/' : (`/${target}` as CanonicalPath);
+      navigateToPath(targetPath);
+      return;
+    }
     const el = document.getElementById(target);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -382,11 +473,13 @@ export default function App() {
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setActiveSection('home');
-    try {
-      window.history.replaceState(null, '', '#home');
-    } catch {
-      // Ignore history restriction
+    if (isHomeRoute) {
+      setActiveSection('home');
+      try {
+        window.history.replaceState(null, '', '#home');
+      } catch {
+        // Ignore history restriction
+      }
     }
   };
 
@@ -490,6 +583,232 @@ export default function App() {
   };
 
   const adminSignedIn = isAdminUser(user);
+  const defaultWhatsAppUrl = buildWhatsAppUrl({});
+
+  const inquiryCardElement = (
+    <div className="inquiry-card">
+      <h3>Interested in working together?</h3>
+
+      {submitted ? (
+        <div className="inquiry-success">
+          <p className="form-feedback form-feedback-ok">
+            Thank you! Your inquiry has been saved. Subhan will contact you shortly.
+          </p>
+          <p className="whatsapp-note">Want a faster reply? Send your details on WhatsApp.</p>
+          <div className="inquiry-actions">
+            <a
+              href={lastWhatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pill-btn whatsapp-btn"
+            >
+              Send on WhatsApp →
+            </a>
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={() => setSubmitted(false)}
+            >
+              Send another inquiry
+            </button>
+          </div>
+        </div>
+      ) : (
+        <form className="inquiry-form" onSubmit={handleInquirySubmit} noValidate>
+          <div className="field">
+            <label htmlFor="inquiry-name">Your name</label>
+            <input
+              id="inquiry-name"
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="e.g. Rahul Patel"
+              minLength={INQUIRY_LIMITS.name.min}
+              maxLength={INQUIRY_LIMITS.name.max}
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="inquiry-contact">Phone number or email</label>
+            <input
+              id="inquiry-contact"
+              type="text"
+              value={customerContact}
+              onChange={(e) => setCustomerContact(e.target.value)}
+              placeholder="e.g. 9876543210 or name@example.com"
+              minLength={INQUIRY_LIMITS.contact.min}
+              maxLength={INQUIRY_LIMITS.contact.max}
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="inquiry-type">What do you need?</label>
+            <select
+              id="inquiry-type"
+              value={selectedNeed}
+              onChange={(e) => setSelectedNeed(e.target.value as NeedOption)}
+            >
+              {NEED_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="inquiry-message">About your business</label>
+            <textarea
+              id="inquiry-message"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Tell me briefly what your business does and what kind of website you want."
+              minLength={INQUIRY_LIMITS.message.min}
+              maxLength={INQUIRY_LIMITS.message.max}
+              required
+            />
+          </div>
+
+          {submitError && (
+            <p className="form-feedback form-feedback-err" role="alert">
+              {submitError}
+            </p>
+          )}
+
+          <div className="inquiry-submit-stack">
+            <button type="submit" className="pill-btn pill-btn-full" disabled={submitting}>
+              {submitting ? 'Sending...' : 'Send inquiry'}
+            </button>
+            <p className="whatsapp-note whatsapp-note-center">Want a faster reply?</p>
+            <a
+              href={buildWhatsAppUrl({
+                name: customerName,
+                contact: customerContact,
+                need: selectedNeed,
+                message,
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-outline whatsapp-outline-full"
+            >
+              Send on WhatsApp →
+            </a>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+
+  const adminInboxElement = inboxVisible ? (
+    <div id="owner-inbox" className="inbox-panel">
+      {!authReady ? (
+        <p className="inbox-meta">Checking account...</p>
+      ) : !user ? (
+        <div className="inbox-head">
+          <span className="inbox-meta">
+            Sign in with your portfolio Google account to view customer inquiries.
+          </span>
+          <button
+            type="button"
+            className="btn-outline"
+            onClick={() => void signInAdminWithGoogle()}
+          >
+            Sign in with Google
+          </button>
+        </div>
+      ) : !adminSignedIn ? (
+        <div className="inbox-head">
+          <span className="inbox-meta">
+            Signed in as {user.email}. Only the portfolio owner can view inquiries.
+          </span>
+          <button
+            type="button"
+            className="btn-outline"
+            onClick={() => void signOutAdmin()}
+          >
+            Sign out
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="inbox-head">
+            <strong>Saved Inquiries ({inquiries.length})</strong>
+            <div className="inbox-head-actions">
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => void loadInbox()}
+                disabled={inboxLoading}
+              >
+                {inboxLoading ? 'Refreshing...' : 'Refresh'}
+              </button>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => void signOutAdmin()}
+              >
+                Sign out
+              </button>
+            </div>
+          </div>
+
+          {inboxError && (
+            <p className="form-feedback form-feedback-err" role="alert">
+              {inboxError}
+            </p>
+          )}
+
+          {inboxLoading && inquiries.length === 0 ? (
+            <p className="inbox-meta">Loading inquiries...</p>
+          ) : inquiries.length === 0 ? (
+            <p className="inbox-meta">No customer inquiries submitted yet.</p>
+          ) : (
+            <div className="inbox-list">
+              {inquiries.map((item) => (
+                <div key={item.id} className="inbox-item">
+                  <div className="inbox-item-top">
+                    <div>
+                      <strong>{item.name}</strong>{' '}
+                      <span className="inbox-meta">· {item.contact}</span>
+                    </div>
+                    <span className="inbox-meta">
+                      {item.projectType}
+                      {item.createdAt ? ` · ${item.createdAt.toLocaleDateString()}` : ''}
+                    </span>
+                  </div>
+                  <p className="inbox-msg">{item.message}</p>
+                  <div className="inbox-controls">
+                    <select
+                      aria-label={`Status for ${item.name}`}
+                      value={item.status}
+                      onChange={(e) =>
+                        void handleStatusChange(item.id, e.target.value as InquiryStatus)
+                      }
+                    >
+                      {INQUIRY_STATUSES.map((statusOption) => (
+                        <option key={statusOption} value={statusOption}>
+                          {statusOption}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      onClick={() => void handleDeleteInquiry(item.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  ) : null;
 
   return (
     <div className="fade-in-page">
@@ -497,11 +816,15 @@ export default function App() {
         <div className="wrap">
           <div className="header-inner">
             <a
-              href="#home"
+              href="/"
               className="brand-wordmark"
               onClick={(e) => {
                 e.preventDefault();
-                navigateTo('home');
+                if (isHomeRoute) {
+                  navigateTo('home');
+                } else {
+                  navigateToPath('/');
+                }
               }}
             >
               Subhan Mansuri
@@ -540,7 +863,7 @@ export default function App() {
               {PAGES.map((item) => (
                 <a
                   key={item.id}
-                  href={`#${item.id}`}
+                  href={isHomeRoute ? `#${item.id}` : item.id === 'home' ? '/' : `/${item.id}`}
                   className={activeSection === item.id ? 'active' : undefined}
                   onClick={(e) => {
                     e.preventDefault();
@@ -556,6 +879,31 @@ export default function App() {
       </header>
 
       <main className="wrap portfolio-main">
+        {!currentRouteMeta ? (
+          <NotFoundPage onNavigatePath={navigateToPath} />
+        ) : pathname === '/about' ? (
+          <AboutSeoPage onNavigatePath={navigateToPath} whatsappUrl={defaultWhatsAppUrl} />
+        ) : pathname === '/services' ? (
+          <ServicesSeoPage onNavigatePath={navigateToPath} whatsappUrl={defaultWhatsAppUrl} />
+        ) : pathname === '/business-website-development' ||
+          pathname === '/portfolio-website-development' ||
+          pathname === '/ecommerce-website-development' ? (
+          <ServiceDetailSeoPage
+            pagePath={pathname}
+            onNavigatePath={navigateToPath}
+            whatsappUrl={defaultWhatsAppUrl}
+          />
+        ) : pathname === '/projects' ? (
+          <ProjectsSeoPage onNavigatePath={navigateToPath} whatsappUrl={defaultWhatsAppUrl} />
+        ) : pathname === '/contact' ? (
+          <ContactSeoPage
+            onNavigatePath={navigateToPath}
+            whatsappUrl={defaultWhatsAppUrl}
+            inquiryCard={inquiryCardElement}
+            adminInbox={adminInboxElement}
+          />
+        ) : (
+        <>
         {/* 1. Hero */}
         <section id="home" className="section-block section-hero">
           <div className="hero-grid">
@@ -607,7 +955,11 @@ export default function App() {
                 <div className="arch-frame">
                   <img
                     src={profilePhoto}
-                    alt="Subhan Mansuri standing with arms crossed, wearing a checked shirt and sunglasses"
+                    width={640}
+                    height={800}
+                    fetchPriority="high"
+                    decoding="async"
+                    alt="Subhan Mansuri, freelance web developer in Gujarat and India, standing with arms crossed"
                   />
                 </div>
                 <span className="photo-chip photo-chip-top">Web design</span>
@@ -737,8 +1089,11 @@ export default function App() {
                 <img
                   className="about-cutout-img"
                   src={aboutPortraitCutout}
-                  alt="Subhan Mansuri wearing a peach striped shirt"
-                  referrerPolicy="no-referrer"
+                  width={900}
+                  height={642}
+                  loading="lazy"
+                  decoding="async"
+                  alt="Subhan Mansuri, web developer in Visnagar, Mehsana, Gujarat, wearing a peach striped shirt"
                 />
               </div>
             </div>
@@ -787,7 +1142,19 @@ export default function App() {
         >
           <div className="projects-header">
             <h2 className="section-heading">Projects</h2>
-            <p className="projects-sub">Websites and apps built for local businesses and teams.</p>
+            <p className="projects-sub">
+              Websites and apps built for businesses and teams.{' '}
+              <a
+                href="/projects"
+                className="inline-accent-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPath('/projects');
+                }}
+              >
+                View case studies →
+              </a>
+            </p>
           </div>
 
           <div className="projects-grid">
@@ -935,16 +1302,32 @@ export default function App() {
           <p className="services-subtitle">What I can build for your business.</p>
 
           <div className="services-grid">
-            {SERVICES.map((service) => (
-              <div key={service.num} className="service-card">
-                <span className="service-num">{service.num}</span>
-                <h3 className="service-title">{service.title}</h3>
-                <p className="service-desc">{service.description}</p>
-              </div>
-            ))}
+            {SERVICES.map((service) =>
+              service.path ? (
+                <a
+                  key={service.num}
+                  href={service.path}
+                  className="service-card seo-link-card"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToPath(service.path!);
+                  }}
+                >
+                  <span className="service-num">{service.num}</span>
+                  <h3 className="service-title">{service.title}</h3>
+                  <p className="service-desc">{service.description}</p>
+                </a>
+              ) : (
+                <div key={service.num} className="service-card">
+                  <span className="service-num">{service.num}</span>
+                  <h3 className="service-title">{service.title}</h3>
+                  <p className="service-desc">{service.description}</p>
+                </div>
+              ),
+            )}
           </div>
 
-          <div className="services-cta">
+          <div className="services-cta hero-actions">
             <a
               href="#contact"
               className="pill-btn"
@@ -954,6 +1337,16 @@ export default function App() {
               }}
             >
               Start your website
+            </a>
+            <a
+              href="/services"
+              className="text-link-underline"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToPath('/services');
+              }}
+            >
+              View all services
             </a>
           </div>
         </section>
@@ -992,236 +1385,33 @@ export default function App() {
               </div>
             </div>
 
-            <div className="inquiry-card">
-              <h3>Interested in working together?</h3>
-
-              {submitted ? (
-                <div className="inquiry-success">
-                  <p className="form-feedback form-feedback-ok">
-                    Thank you! Your inquiry has been saved. Subhan will contact you shortly.
-                  </p>
-                  <p className="whatsapp-note">Want a faster reply? Send your details on WhatsApp.</p>
-                  <div className="inquiry-actions">
-                    <a
-                      href={lastWhatsAppUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="pill-btn whatsapp-btn"
-                    >
-                      Send on WhatsApp →
-                    </a>
-                    <button
-                      type="button"
-                      className="btn-outline"
-                      onClick={() => setSubmitted(false)}
-                    >
-                      Send another inquiry
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form className="inquiry-form" onSubmit={handleInquirySubmit} noValidate>
-                  <div className="field">
-                    <label htmlFor="inquiry-name">Your name</label>
-                    <input
-                      id="inquiry-name"
-                      type="text"
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="e.g. Rahul Patel"
-                      minLength={INQUIRY_LIMITS.name.min}
-                      maxLength={INQUIRY_LIMITS.name.max}
-                      required
-                    />
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="inquiry-contact">Phone number or email</label>
-                    <input
-                      id="inquiry-contact"
-                      type="text"
-                      value={customerContact}
-                      onChange={(e) => setCustomerContact(e.target.value)}
-                      placeholder="e.g. 9876543210 or name@example.com"
-                      minLength={INQUIRY_LIMITS.contact.min}
-                      maxLength={INQUIRY_LIMITS.contact.max}
-                      required
-                    />
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="inquiry-type">What do you need?</label>
-                    <select
-                      id="inquiry-type"
-                      value={selectedNeed}
-                      onChange={(e) => setSelectedNeed(e.target.value as NeedOption)}
-                    >
-                      {NEED_OPTIONS.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="inquiry-message">About your business</label>
-                    <textarea
-                      id="inquiry-message"
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Tell me briefly what your business does and what kind of website you want."
-                      minLength={INQUIRY_LIMITS.message.min}
-                      maxLength={INQUIRY_LIMITS.message.max}
-                      required
-                    />
-                  </div>
-
-                  {submitError && (
-                    <p className="form-feedback form-feedback-err" role="alert">
-                      {submitError}
-                    </p>
-                  )}
-
-                  <div className="inquiry-submit-stack">
-                    <button type="submit" className="pill-btn pill-btn-full" disabled={submitting}>
-                      {submitting ? 'Sending...' : 'Send inquiry'}
-                    </button>
-                    <p className="whatsapp-note whatsapp-note-center">Want a faster reply?</p>
-                    <a
-                      href={buildWhatsAppUrl({
-                        name: customerName,
-                        contact: customerContact,
-                        need: selectedNeed,
-                        message,
-                      })}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-outline whatsapp-outline-full"
-                    >
-                      Send on WhatsApp →
-                    </a>
-                  </div>
-                </form>
-              )}
-            </div>
+            {inquiryCardElement}
           </div>
 
-          {inboxVisible && (
-            <div id="owner-inbox" className="inbox-panel">
-              {!authReady ? (
-                <p className="inbox-meta">Checking account...</p>
-              ) : !user ? (
-                <div className="inbox-head">
-                  <span className="inbox-meta">
-                    Sign in with your portfolio Google account to view customer inquiries.
-                  </span>
-                  <button
-                    type="button"
-                    className="btn-outline"
-                    onClick={() => void signInAdminWithGoogle()}
-                  >
-                    Sign in with Google
-                  </button>
-                </div>
-              ) : !adminSignedIn ? (
-                <div className="inbox-head">
-                  <span className="inbox-meta">
-                    Signed in as {user.email}. Only the portfolio owner can view inquiries.
-                  </span>
-                  <button
-                    type="button"
-                    className="btn-outline"
-                    onClick={() => void signOutAdmin()}
-                  >
-                    Sign out
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <div className="inbox-head">
-                    <strong>Saved Inquiries ({inquiries.length})</strong>
-                    <div className="inbox-head-actions">
-                      <button
-                        type="button"
-                        className="btn-outline"
-                        onClick={() => void loadInbox()}
-                        disabled={inboxLoading}
-                      >
-                        {inboxLoading ? 'Refreshing...' : 'Refresh'}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-outline"
-                        onClick={() => void signOutAdmin()}
-                      >
-                        Sign out
-                      </button>
-                    </div>
-                  </div>
-
-                  {inboxError && (
-                    <p className="form-feedback form-feedback-err" role="alert">
-                      {inboxError}
-                    </p>
-                  )}
-
-                  {inboxLoading && inquiries.length === 0 ? (
-                    <p className="inbox-meta">Loading inquiries...</p>
-                  ) : inquiries.length === 0 ? (
-                    <p className="inbox-meta">No customer inquiries submitted yet.</p>
-                  ) : (
-                    <div className="inbox-list">
-                      {inquiries.map((item) => (
-                        <div key={item.id} className="inbox-item">
-                          <div className="inbox-item-top">
-                            <div>
-                              <strong>{item.name}</strong>{' '}
-                              <span className="inbox-meta">· {item.contact}</span>
-                            </div>
-                            <span className="inbox-meta">
-                              {item.projectType}
-                              {item.createdAt ? ` · ${item.createdAt.toLocaleDateString()}` : ''}
-                            </span>
-                          </div>
-                          <p className="inbox-msg">{item.message}</p>
-                          <div className="inbox-controls">
-                            <select
-                              aria-label={`Status for ${item.name}`}
-                              value={item.status}
-                              onChange={(e) =>
-                                void handleStatusChange(item.id, e.target.value as InquiryStatus)
-                              }
-                            >
-                              {INQUIRY_STATUSES.map((statusOption) => (
-                                <option key={statusOption} value={statusOption}>
-                                  {statusOption}
-                                </option>
-                              ))}
-                            </select>
-                            <button
-                              type="button"
-                              className="btn-outline"
-                              onClick={() => void handleDeleteInquiry(item.id)}
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )}
+          {adminInboxElement}
         </section>
+        </>
+        )}
       </main>
 
       <footer className="site-footer">
         <div className="wrap">
+          <nav className="footer-seo-nav" aria-label="Footer navigation">
+            {Object.values(SEO_ROUTES).map((route) => (
+              <a
+                key={route.path}
+                href={route.path}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPath(route.path);
+                }}
+              >
+                {route.label}
+              </a>
+            ))}
+          </nav>
           <div className="footer-inner">
-            <span>© 2026 Subhan Mansuri</span>
+            <span>© 2026 Subhan Mansuri · WorkWithSubhan</span>
             <button type="button" className="back-to-top" onClick={scrollToTop}>
               Back to top ↑
             </button>

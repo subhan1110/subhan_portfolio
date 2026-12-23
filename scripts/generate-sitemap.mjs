@@ -11,13 +11,16 @@ const publicDir = path.join(rootDir, 'public');
 const rawSiteUrl = process.env.SITE_URL || 'https://workwithsubhan.vercel.app';
 const siteUrl = rawSiteUrl.replace(/\/+$/, '');
 
-// Add future standalone routes here (ignore #hash fragments; Google ignores them).
+// Canonical, indexable routes only (no hash fragments, no query params, no duplicates).
 const routes = [
-  {
-    path: '/',
-    changefreq: 'monthly',
-    priority: '1.0',
-  },
+  { path: '/', changefreq: 'monthly', priority: '1.0' },
+  { path: '/about', changefreq: 'monthly', priority: '0.8' },
+  { path: '/services', changefreq: 'monthly', priority: '0.9' },
+  { path: '/business-website-development', changefreq: 'monthly', priority: '0.9' },
+  { path: '/portfolio-website-development', changefreq: 'monthly', priority: '0.85' },
+  { path: '/ecommerce-website-development', changefreq: 'monthly', priority: '0.85' },
+  { path: '/projects', changefreq: 'monthly', priority: '0.85' },
+  { path: '/contact', changefreq: 'monthly', priority: '0.8' },
 ];
 
 const today = new Date().toISOString().split('T')[0];
@@ -32,18 +35,26 @@ function escapeXml(value) {
 }
 
 function buildSitemapXml() {
-  const urls = routes.map(({ path: routePath, changefreq, priority, lastmod }) => {
-    const normalizedPath = routePath.startsWith('/') ? routePath : `/${routePath}`;
-    const loc = `${siteUrl}${normalizedPath}`;
-    return [
-      '  <url>',
-      `    <loc>${escapeXml(loc)}</loc>`,
-      `    <lastmod>${escapeXml(lastmod || today)}</lastmod>`,
-      `    <changefreq>${escapeXml(changefreq)}</changefreq>`,
-      `    <priority>${escapeXml(priority)}</priority>`,
-      '  </url>',
-    ].join('\n');
-  });
+  const uniquePaths = new Set();
+  const urls = [];
+
+  for (const route of routes) {
+    const normalizedPath = route.path.startsWith('/') ? route.path : `/${route.path}`;
+    if (uniquePaths.has(normalizedPath)) continue;
+    uniquePaths.add(normalizedPath);
+
+    const loc = normalizedPath === '/' ? `${siteUrl}/` : `${siteUrl}${normalizedPath}`;
+    urls.push(
+      [
+        '  <url>',
+        `    <loc>${escapeXml(loc)}</loc>`,
+        `    <lastmod>${escapeXml(route.lastmod || today)}</lastmod>`,
+        `    <changefreq>${escapeXml(route.changefreq)}</changefreq>`,
+        `    <priority>${escapeXml(route.priority)}</priority>`,
+        '  </url>',
+      ].join('\n'),
+    );
+  }
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -68,4 +79,4 @@ fs.mkdirSync(publicDir, { recursive: true });
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), buildSitemapXml(), 'utf8');
 fs.writeFileSync(path.join(publicDir, 'robots.txt'), buildRobotsTxt(), 'utf8');
 
-console.log(`Generated public/sitemap.xml and public/robots.txt for ${siteUrl}`);
+console.log(`Generated public/sitemap.xml (${routes.length} canonical URLs) and public/robots.txt for ${siteUrl}`);

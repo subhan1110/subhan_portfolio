@@ -1,0 +1,38 @@
+{
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/about", "destination": "/about/index.html" },
+    { "source": "/services", "destination": "/services/index.html" },
+    {
+      "source": "/business-website-development",
+      "destination": "/business-website-development/index.html"
+    },
+    {
+      "source": "/portfolio-website-development",
+      "destination": "/portfolio-website-development/index.html"
+    },
+    {
+      "source": "/ecommerce-website-development",
+      "destination": "/ecommerce-website-development/index.html"
+    },
+    { "source": "/projects", "destination": "/projects/index.html" },
+    { "source": "/contact", "destination": "/contact/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/robots.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    }
+  ]
+}
