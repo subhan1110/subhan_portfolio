@@ -1297,41 +1297,57 @@ textarea:focus-visible {
 }
 
 /* Services Section */
-.services-list {
-  margin-top: 2.5rem;
-  border-top: 1px solid var(--line);
+.services-subtitle {
+  color: var(--muted);
+  margin: 0.9rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
 }
 
-.service-row {
+.services-grid {
+  margin-top: 2.5rem;
   display: grid;
-  grid-template-columns: 4.5rem 16rem 1fr;
-  gap: 1.5rem;
-  align-items: baseline;
-  padding: 2rem 0;
-  border-bottom: 1px solid var(--line);
-  transition: border-color 0.2s ease;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.service-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.75rem 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.service-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
 }
 
 .service-num {
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .service-title {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: 1.65rem;
+  font-size: 1.55rem;
   line-height: 1.2;
-  color: var(--ink);
+  color: var(--accent);
   margin: 0;
 }
 
 .service-desc {
   color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.65;
   margin: 0;
-  max-width: 34rem;
 }
 
 .services-cta {
@@ -1677,8 +1693,8 @@ textarea:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .service-row {
-    grid-template-columns: 3.5rem 13rem 1fr;
+  .services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1739,10 +1755,12 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .service-row {
+  .services-grid {
     grid-template-columns: 1fr;
-    gap: 0.45rem;
-    padding: 1.5rem 0;
+  }
+
+  .service-card {
+    padding: 1.45rem 1.35rem;
   }
 
   .about-columns {
@@ -2170,5 +2188,62 @@ textarea:focus-visible {
 
   .dev {
     height: 360px;
+  }
+}
+
+/* Inline accent link (About section) */
+.inline-accent-link {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s ease;
+}
+
+.inline-accent-link:hover {
+  color: var(--accent);
+}
+
+/* Fixed Floating WhatsApp Button */
+.floating-whatsapp {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 40;
+  width: 3.35rem;
+  height: 3.35rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background-color: var(--dot-green);
+  color: #ffffff;
+  box-shadow: 0 12px 28px -8px rgba(28, 27, 25, 0.35);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+:root[data-theme="dark"] .floating-whatsapp {
+  background-color: #25804c;
+  box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.55);
+}
+
+.floating-whatsapp:hover {
+  background-color: #247146;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 16px 32px -8px rgba(45, 138, 86, 0.5);
+}
+
+.floating-whatsapp:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .floating-whatsapp {
+    right: 1rem;
+    bottom: 1rem;
+    width: 3.1rem;
+    height: 3.1rem;
   }
 }

@@ -63,18 +63,33 @@ const HERO_PILLARS = [
 const SERVICES = [
   {
     num: '01',
-    title: 'Business websites',
-    description: 'A website that shows who you are, what you offer and how customers can reach you.',
+    title: 'Business Websites',
+    description: 'Professional websites for local shops and businesses.',
   },
   {
     num: '02',
-    title: 'Clean, modern UI',
-    description: 'Good-looking layouts that are easy to read and use, on phones and computers.',
+    title: 'Portfolio Websites',
+    description: 'Personal portfolio websites to showcase your work.',
   },
   {
     num: '03',
-    title: 'Simple animations',
-    description: 'Smooth, subtle effects that give your website a polished, lively feel.',
+    title: 'Landing Pages',
+    description: 'Modern landing pages to introduce your services.',
+  },
+  {
+    num: '04',
+    title: 'Responsive Design',
+    description: 'Websites that work smoothly on mobile and desktop.',
+  },
+  {
+    num: '05',
+    title: 'Website Redesign',
+    description: 'Give your existing website a fresh modern look.',
+  },
+  {
+    num: '06',
+    title: 'Basic SEO',
+    description: 'Improve website structure and search engine visibility.',
   },
 ];
 
@@ -90,7 +105,6 @@ const HERO_TITLE_WORDS: { text: string; accent?: boolean }[] = [
   { text: 'thoughtful' },
   { text: 'websites' },
   { text: 'for' },
-  { text: 'local', accent: true },
   { text: 'businesses.', accent: true },
 ];
 
@@ -559,8 +573,8 @@ export default function App() {
                 ))}
               </h1>
               <p className="hero-subtitle">
-                From mobile shops to kirana stores, I build fast, easy-to-use websites that look
-                great on every phone.
+                From growing brands to independent studios, I build fast, thoughtfully crafted
+                websites that look great on every screen.
               </p>
               <div className="hero-actions">
                 <a
@@ -731,17 +745,25 @@ export default function App() {
 
             <div className="about-copy">
               <p className="about-lead">
-                I&apos;m an IT Diploma student at Ganpat University, Mehsana, and an aspiring web
-                developer.
+                I&apos;m a web developer in Visnagar, Mehsana, Gujarat, and an IT Diploma student at
+                Ganpat University, Mehsana.
               </p>
               <p>
                 I enjoy building modern, responsive websites that solve real problems and help
-                local businesses get online. I&apos;m also interested in web development, technology
-                and AI-powered solutions.
+                businesses get online. I&apos;m also interested in web development, technology and
+                AI-powered solutions.
               </p>
               <p>
-                I&apos;m always learning new technologies and improving my skills by working on real
-                projects.
+                I&apos;m associated with{' '}
+                <a
+                  href="https://techyboy.live"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-accent-link"
+                >
+                  techyboy.live
+                </a>
+                , collaborating on real-world web projects and continuously sharpening my skills.
               </p>
 
               <div className="about-columns">
@@ -909,11 +931,12 @@ export default function App() {
           id="services"
           className={`section-block section-ruled${drawnSections.services ? ' line-drawn' : ''}`}
         >
-          <h2 className="section-heading">Services</h2>
+          <h2 className="section-heading">My Services</h2>
+          <p className="services-subtitle">What I can build for your business.</p>
 
-          <div className="services-list">
+          <div className="services-grid">
             {SERVICES.map((service) => (
-              <div key={service.num} className="service-row">
+              <div key={service.num} className="service-card">
                 <span className="service-num">{service.num}</span>
                 <h3 className="service-title">{service.title}</h3>
                 <p className="service-desc">{service.description}</p>
@@ -1205,6 +1228,19 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      <a
+        href={buildWhatsAppUrl({})}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="floating-whatsapp"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp"
+      >
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.81 14.01c-.24.68-1.42 1.31-1.95 1.38-.5.07-1.13.1-1.83-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.75 1.24 1.61 2 1.11.99 2.04 1.29 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z" />
+        </svg>
+      </a>
     </div>
   );
 }
