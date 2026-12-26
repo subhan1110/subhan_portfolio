@@ -4,7 +4,7 @@ export const DEVELOPER_NAME = 'Subhan Mansuri';
 export const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;
 
 export const CONTACT = {
-  phoneDisplay: '9023281525',
+  phoneDisplay: '+91 90232 81525',
   phoneTel: '+919023281525',
   whatsappNumber: '919023281525',
   email: 'subhanmansuri1110@gmail.com',
@@ -243,7 +243,7 @@ export const GENERAL_FAQS: FaqItem[] = [
   {
     question: 'How can I start a website project with ORVIX?',
     answer:
-      'You can submit the inquiry form on the Contact page, call 9023281525, email subhanmansuri1110@gmail.com, or message directly on WhatsApp to discuss your requirements.',
+      'You can submit the inquiry form on the Contact page, call +91 90232 81525, email subhanmansuri1110@gmail.com, or message directly on WhatsApp to discuss your requirements.',
   },
 ];
 

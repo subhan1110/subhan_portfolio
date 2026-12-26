@@ -7,8 +7,9 @@
   --muted: #625e57;
   --line: #e7e2d9;
   --card: #ffffff;
-  --accent: #b8613f;
-  --accent-hover: #9f5031;
+  --accent: #a95434;
+  --accent-hover: #96492c;
+  --marquee-bg: #f4f1ec;
   --btn-bg: #1c1b19;
   --btn-ink: #faf8f5;
   --input-bg: #faf8f5;
@@ -28,6 +29,7 @@
   --card: #1a1918;
   --accent: #e08a63;
   --accent-hover: #eb9d79;
+  --marquee-bg: #171614;
   --btn-bg: #f2efe9;
   --btn-ink: #121110;
   --input-bg: #121110;
@@ -763,12 +765,32 @@ textarea:focus-visible {
 .hero-marquee {
   margin-top: 4rem;
   padding: 1.05rem 0;
+  background-color: var(--marquee-bg);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   overflow: hidden;
   position: relative;
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.hero-marquee::before,
+.hero-marquee::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4.5rem;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-marquee::before {
+  left: 0;
+  background: linear-gradient(to right, var(--marquee-bg), transparent);
+}
+
+.hero-marquee::after {
+  right: 0;
+  background: linear-gradient(to left, var(--marquee-bg), transparent);
 }
 
 .marquee-track {
@@ -1322,17 +1344,21 @@ textarea:focus-visible {
 .project-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  align-items: center;
+  gap: 0.25rem 0;
   margin-bottom: 1.25rem;
 }
 
 .project-tags span {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 9999px;
-  padding: 0.15rem 0.65rem;
   line-height: 1.5;
+}
+
+.project-tags span:not(:last-child)::after {
+  content: "·";
+  margin: 0 0.5rem;
+  color: var(--accent);
 }
 
 .project-visit {
@@ -1567,17 +1593,26 @@ textarea:focus-visible {
   margin-top: 0.35rem;
 }
 
-.whatsapp-outline-full {
-  width: 100%;
-  min-height: 44px;
-  border-color: rgba(45, 138, 86, 0.45);
+.whatsapp-text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  font-size: 0.92rem;
+  font-weight: 500;
   color: var(--dot-green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: color 0.2s ease, opacity 0.2s ease;
 }
 
-.whatsapp-outline-full:hover {
-  border-color: var(--dot-green);
-  color: var(--dot-green);
-  background-color: rgba(45, 138, 86, 0.08);
+.whatsapp-text-link:hover {
+  color: #247146;
+}
+
+:root[data-theme="dark"] .whatsapp-text-link:hover {
+  color: #86efac;
 }
 
 .whatsapp-btn {

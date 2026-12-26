@@ -94,21 +94,25 @@ const SERVICES: { num: string; title: string; description: string; path?: Canoni
     num: '03',
     title: 'Landing Pages',
     description: 'Modern landing pages to introduce your services.',
+    path: '/services',
   },
   {
     num: '04',
     title: 'Responsive Design',
     description: 'Websites that work smoothly on mobile and desktop.',
+    path: '/services',
   },
   {
     num: '05',
     title: 'Website Redesign',
-    description: 'Give your existing website a fresh modern look.',
+    description: 'Modern refreshes for outdated websites to improve performance and appeal.',
+    path: '/services',
   },
   {
     num: '06',
     title: 'Basic SEO',
-    description: 'Improve website structure and search engine visibility.',
+    description: 'Foundational optimization to help your site rank higher in search results.',
+    path: '/services',
   },
 ];
 
@@ -664,7 +668,7 @@ export default function App() {
               id="inquiry-message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Tell me briefly what your business does and what kind of website you want."
+              placeholder="e.g. We are an architecture studio looking to showcase past projects and take client bookings."
               minLength={INQUIRY_LIMITS.message.min}
               maxLength={INQUIRY_LIMITS.message.max}
               required
@@ -691,9 +695,9 @@ export default function App() {
               })}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-outline whatsapp-outline-full"
+              className="whatsapp-text-link"
             >
-              Send on WhatsApp →
+              Chat directly on WhatsApp →
             </a>
           </div>
         </form>
@@ -843,7 +847,7 @@ export default function App() {
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               >
-                {theme === 'dark' ? 'Light' : 'Dark'}
+                {theme === 'dark' ? 'Light' : 'Dark mode'}
               </button>
 
               <button
@@ -926,7 +930,7 @@ export default function App() {
               </h1>
               <p className="hero-subtitle">
                 From growing brands to independent studios, I build fast, thoughtfully crafted
-                websites that look great on every screen.
+                websites that convert visitors into clients.
               </p>
               <div className="hero-actions">
                 <a
@@ -1008,7 +1012,7 @@ export default function App() {
           id="devices"
           className={`section-block section-ruled section-devices${drawnSections.devices ? ' line-drawn' : ''}`}
         >
-          <span className="section-label">Built for every screen</span>
+          <span className="section-label">Responsive design</span>
           <h2 className="section-heading devices-heading">
             Looks great on <em>every screen.</em>
           </h2>
@@ -1086,7 +1090,7 @@ export default function App() {
         >
           <div className="about-grid">
             <div className="about-side">
-              <h2 className="section-heading">Hi, I&apos;m Subhan.</h2>
+              <h2 className="section-heading">About Me</h2>
 
               <div className="about-portrait-stage">
                 <div className="about-name-back" aria-hidden="true">
@@ -1112,11 +1116,11 @@ export default function App() {
               </p>
               <p>
                 I enjoy building modern, responsive websites that solve real problems and help
-                businesses get online. I&apos;m also interested in web development, technology and
-                AI-powered solutions.
+                businesses get online. Lately, I am exploring AI-powered solutions and emerging web
+                tools.
               </p>
               <p>
-                I&apos;m associated with{' '}
+                I build client websites with{' '}
                 <a
                   href="https://techyboy.live"
                   target="_blank"
@@ -1125,7 +1129,7 @@ export default function App() {
                 >
                   techyboy.live
                 </a>
-                , collaborating on real-world web projects and continuously sharpening my skills.
+                , collaborating on real-world projects and continuously sharpening my skills.
               </p>
 
               <div className="about-columns">
@@ -1135,7 +1139,7 @@ export default function App() {
                 </div>
                 <div className="about-col">
                   <h3>Currently learning</h3>
-                  <p>Web development, programming, database management and AI tools.</p>
+                  <p>Advanced backend architecture, database design, and integrating AI APIs.</p>
                 </div>
               </div>
             </div>
@@ -1306,7 +1310,9 @@ export default function App() {
           className={`section-block section-ruled${drawnSections.services ? ' line-drawn' : ''}`}
         >
           <h2 className="section-heading">My Services</h2>
-          <p className="services-subtitle">What I can build for your business.</p>
+          <p className="services-subtitle">
+            Web development and design services tailored to your needs.
+          </p>
 
           <div className="services-grid">
             {SERVICES.map((service) =>
@@ -1374,7 +1380,7 @@ export default function App() {
               <div className="contact-rows">
                 <div className="contact-row">
                   <span>Phone</span>
-                  <a href="tel:+919023281525">9023281525</a>
+                  <a href="tel:+919023281525">+91 90232 81525</a>
                 </div>
                 <div className="contact-row">
                   <span>Email</span>
