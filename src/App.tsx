@@ -220,7 +220,7 @@ export default function App() {
       setMetaTag(
         'meta[name="description"]',
         'content',
-        'The requested page could not be found on WorkWithSubhan.',
+        'The requested page could not be found on ORVIX.',
       );
       setMetaTag('link[rel="canonical"]', 'href', `${SITE_URL}/`);
       const jsonLdEl = document.getElementById('seo-jsonld');
@@ -827,7 +827,8 @@ export default function App() {
                 }
               }}
             >
-              Subhan Mansuri
+              <span className="brand-main">ORVIX</span>
+              <span className="brand-sub">BY SUBHAN MANSURI</span>
             </a>
 
             <div className="header-controls">
@@ -908,7 +909,10 @@ export default function App() {
         <section id="home" className="section-block section-hero">
           <div className="hero-grid">
             <div>
-              <span className="section-label">Web designer &amp; developer</span>
+              <div className="hero-intro">
+                <p className="hero-intro-name">Hi, I&apos;m Subhan Mansuri.</p>
+                <p className="hero-intro-role">Founder of ORVIX | Web Designer &amp; Developer.</p>
+              </div>
               <h1 className="hero-title">
                 {HERO_TITLE_WORDS.map((word, idx) => (
                   <span key={word.text} className="word-mask">
@@ -937,7 +941,7 @@ export default function App() {
                 </a>
                 <a
                   href="#projects"
-                  className="text-link-underline"
+                  className="pill-btn-outline"
                   onClick={(e) => {
                     e.preventDefault();
                     navigateTo('projects');
@@ -949,23 +953,26 @@ export default function App() {
             </div>
 
             <div className="hero-photo-wrap">
-              <div className="hero-photo-stage">
-                <div className="arch-back arch-back-2" aria-hidden="true" />
-                <div className="arch-back arch-back-1" aria-hidden="true" />
-                <div className="arch-frame">
-                  <img
-                    src={profilePhoto}
-                    width={640}
-                    height={800}
-                    fetchPriority="high"
-                    decoding="async"
-                    alt="Subhan Mansuri, freelance web developer in Gujarat and India, standing with arms crossed"
-                  />
+              <figure className="hero-photo-figure">
+                <div className="hero-photo-stage">
+                  <div className="arch-back arch-back-2" aria-hidden="true" />
+                  <div className="arch-back arch-back-1" aria-hidden="true" />
+                  <div className="arch-frame">
+                    <img
+                      src={profilePhoto}
+                      width={640}
+                      height={800}
+                      fetchPriority="high"
+                      decoding="async"
+                      alt="Subhan Mansuri, freelance web developer in Gujarat and India, standing with arms crossed"
+                    />
+                  </div>
                 </div>
-                <span className="photo-chip photo-chip-top">Web design</span>
-                <span className="photo-chip photo-chip-right">Clean UI</span>
-                <span className="photo-chip photo-chip-bottom">Fast sites</span>
-              </div>
+                <figcaption className="hero-photo-caption">
+                  Web design <span className="hero-caption-sep" aria-hidden="true">·</span> Clean UI{' '}
+                  <span className="hero-caption-sep" aria-hidden="true">·</span> Fast sites
+                </figcaption>
+              </figure>
             </div>
           </div>
 
@@ -1021,7 +1028,7 @@ export default function App() {
                 <div className="lap-screen">
                   <div className="mini-screen mini-lap">
                     <div className="mini-lap-bar">
-                      <span className="mini-lap-brand">Subhan Mansuri</span>
+                      <span className="mini-lap-brand">ORVIX</span>
                       <span className="mini-lap-pill">available</span>
                     </div>
 
@@ -1051,7 +1058,7 @@ export default function App() {
                 <div className="phone-body">
                   <div className="mini-screen mini-phone">
                     <div className="mini-phone-bar">
-                      <span className="mini-phone-brand">Subhan</span>
+                      <span className="mini-phone-brand">ORVIX</span>
                       <span className="mini-phone-dot" />
                     </div>
 
@@ -1316,6 +1323,7 @@ export default function App() {
                   <span className="service-num">{service.num}</span>
                   <h3 className="service-title">{service.title}</h3>
                   <p className="service-desc">{service.description}</p>
+                  <span className="project-visit service-card-link">Learn more →</span>
                 </a>
               ) : (
                 <div key={service.num} className="service-card">
@@ -1411,7 +1419,7 @@ export default function App() {
             ))}
           </nav>
           <div className="footer-inner">
-            <span>© 2026 Subhan Mansuri · WorkWithSubhan</span>
+            <span>© 2026 ORVIX · by Subhan Mansuri</span>
             <button type="button" className="back-to-top" onClick={scrollToTop}>
               Back to top ↑
             </button>

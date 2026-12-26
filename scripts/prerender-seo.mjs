@@ -8,9 +8,9 @@ const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const templatePath = path.join(distDir, 'index.html');
 
-const rawSiteUrl = process.env.SITE_URL || 'https://workwithsubhan.vercel.app';
+const rawSiteUrl = process.env.SITE_URL || 'https://orvix-by-subhan.vercel.app';
 const SITE_URL = rawSiteUrl.replace(/\/+$/, '');
-const SITE_NAME = 'WorkWithSubhan';
+const SITE_NAME = 'ORVIX';
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 if (!fs.existsSync(templatePath)) {
@@ -23,12 +23,12 @@ const template = fs.readFileSync(templatePath, 'utf8');
 const ROUTES = [
   {
     path: '/about',
-    title: 'About Subhan Mansuri — Web Developer in Visnagar, Gujarat',
+    title: 'About Subhan Mansuri — Founder of ORVIX',
     description:
-      'Meet Subhan Mansuri (WorkWithSubhan), IT Diploma student at Ganpat University and web developer in Visnagar, Mehsana, Gujarat, with techyboy.live.',
+      'Meet Subhan Mansuri, founder of ORVIX, IT Diploma student at Ganpat University and web developer in Visnagar, Mehsana, Gujarat, with techyboy.live.',
     h1: 'About Subhan Mansuri',
     summary:
-      'Subhan Mansuri is a web developer in Visnagar, Mehsana, Gujarat, an IT Diploma student at Ganpat University, Mehsana, and associated with techyboy.live, building responsive websites for clients across Gujarat and India.',
+      'Subhan Mansuri is the founder of ORVIX, a web developer in Visnagar, Mehsana, Gujarat, an IT Diploma student at Ganpat University, Mehsana, and associated with techyboy.live.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'About', path: '/about' },
@@ -36,12 +36,12 @@ const ROUTES = [
   },
   {
     path: '/services',
-    title: 'Web Development Services | WorkWithSubhan',
+    title: 'Web Development Services | ORVIX by Subhan Mansuri',
     description:
       'Business website development, portfolio websites, e-commerce storefronts, responsive design, redesigns, and basic SEO across Gujarat and India.',
     h1: 'Website Development Services',
     summary:
-      'WorkWithSubhan offers business website development, portfolio website development, e-commerce website development, responsive landing pages, website redesigns, and basic on-page SEO for clients across Gujarat and India.',
+      'ORVIX by Subhan Mansuri offers business website development, portfolio website development, e-commerce website development, responsive landing pages, website redesigns, and basic on-page SEO across Gujarat and India.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Services', path: '/services' },
@@ -55,7 +55,7 @@ const ROUTES = [
   },
   {
     path: '/business-website-development',
-    title: 'Business Website Development | WorkWithSubhan',
+    title: 'Business Website Development | ORVIX by Subhan Mansuri',
     description:
       'Custom, mobile-friendly business websites for shops, services, and startups in Visnagar, Mehsana, Ahmedabad, Gujarat, and across India.',
     h1: 'Business Website Development in Gujarat & Across India',
@@ -75,7 +75,7 @@ const ROUTES = [
   },
   {
     path: '/portfolio-website-development',
-    title: 'Portfolio Website Development in India | WorkWithSubhan',
+    title: 'Portfolio Website Development | ORVIX by Subhan Mansuri',
     description:
       'Clean, responsive personal portfolio websites for students, freelancers, creators, and professionals across Gujarat and India.',
     h1: 'Portfolio Website Development for Professionals, Creators & Students',
@@ -95,7 +95,7 @@ const ROUTES = [
   },
   {
     path: '/ecommerce-website-development',
-    title: 'E-commerce Website Development | WorkWithSubhan',
+    title: 'E-commerce Website Development | ORVIX by Subhan Mansuri',
     description:
       'Mobile-first e-commerce storefronts and product catalogs for retail shops and brands in Gujarat and India, built for smooth browsing and enquiries.',
     h1: 'E-commerce Website Development for Growing Brands & Shops',
@@ -115,7 +115,7 @@ const ROUTES = [
   },
   {
     path: '/projects',
-    title: 'Web Development Projects & Case Studies | WorkWithSubhan',
+    title: 'Projects & Case Studies | ORVIX by Subhan Mansuri',
     description:
       'View verified website and web app projects by Subhan Mansuri: Gadaliya Mobile Shop, Techy BillBook, Active Tuition Classes UI concept, and CricLive.',
     h1: 'Projects & Case Studies',
@@ -128,12 +128,12 @@ const ROUTES = [
   },
   {
     path: '/contact',
-    title: 'Contact WorkWithSubhan — Web Developer in Gujarat',
+    title: 'Contact ORVIX — Subhan Mansuri, Web Developer',
     description:
       'Contact Subhan Mansuri for business, portfolio, or e-commerce website development across Gujarat and India via WhatsApp, phone, email, or inquiry form.',
     h1: "Let's talk about your website.",
     summary:
-      'Contact Subhan Mansuri (WorkWithSubhan) on 9023281525, subhanmansuri1110@gmail.com, WhatsApp, or via the inquiry form to discuss your website project.',
+      'Contact Subhan Mansuri (ORVIX) on 9023281525, subhanmansuri1110@gmail.com, WhatsApp, or via the inquiry form to discuss your website project.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Contact', path: '/contact' },
@@ -159,7 +159,7 @@ function buildJsonLd(route, canonicalUrl) {
       alternateName: SITE_NAME,
       url: `${SITE_URL}/`,
       image: OG_IMAGE,
-      jobTitle: 'Freelance Web Designer & Developer',
+      jobTitle: 'Founder of ORVIX | Web Designer & Developer',
       email: 'mailto:subhanmansuri1110@gmail.com',
       telephone: '+919023281525',
       homeLocation: {

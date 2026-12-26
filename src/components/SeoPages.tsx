@@ -218,7 +218,7 @@ export function AboutSeoPage({ onNavigatePath, whatsappUrl }: SharedNavProps) {
     <div className="seo-page">
       <section className="section-block section-hero">
         <Breadcrumbs path="/about" onNavigatePath={onNavigatePath} />
-        <span className="section-label">About WorkWithSubhan</span>
+        <span className="section-label">About ORVIX</span>
         <h1 className="seo-page-h1">About Subhan Mansuri</h1>
 
         <div className="about-grid seo-about-top">
@@ -244,7 +244,7 @@ export function AboutSeoPage({ onNavigatePath, whatsappUrl }: SharedNavProps) {
               I&apos;m a web developer in {CONTACT.locationShort}, and an {CONTACT.education}.
             </p>
             <p>
-              Through WorkWithSubhan, I help small business owners, shop owners, startups,
+              Through ORVIX, I help small business owners, shop owners, startups,
               students, and independent professionals build clean, fast, responsive websites that
               represent their work clearly across Gujarat and India.
             </p>
@@ -734,7 +734,7 @@ export function ContactSeoPage({
     <div className="seo-page">
       <section className="section-block section-contact section-hero">
         <Breadcrumbs path="/contact" onNavigatePath={onNavigatePath} />
-        <span className="section-label">Contact · WorkWithSubhan</span>
+        <span className="section-label">Contact · ORVIX by Subhan Mansuri</span>
         <div className="contact-grid">
           <div>
             <h1 className="seo-page-h1">Let&apos;s talk about your website.</h1>
@@ -780,7 +780,7 @@ export function NotFoundPage({ onNavigatePath }: { onNavigatePath: (path: Canoni
       <h1 className="seo-page-h1">Page not found</h1>
       <p className="seo-lead">
         The page you are looking for does not exist or may have moved. Head back to explore
-        WorkWithSubhan services and projects.
+        ORVIX services and projects by Subhan Mansuri.
       </p>
       <div className="hero-actions seo-top-actions">
         <a

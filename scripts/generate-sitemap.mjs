@@ -8,7 +8,7 @@ const rootDir = path.resolve(__dirname, '..');
 const publicDir = path.join(rootDir, 'public');
 
 // Override with SITE_URL env var if deploying to a custom domain.
-const rawSiteUrl = process.env.SITE_URL || 'https://workwithsubhan.vercel.app';
+const rawSiteUrl = process.env.SITE_URL || 'https://orvix-by-subhan.vercel.app';
 const siteUrl = rawSiteUrl.replace(/\/+$/, '');
 
 // Canonical, indexable routes only (no hash fragments, no query params, no duplicates).
